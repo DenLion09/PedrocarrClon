@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Generated files
+node_modules/
+dist/
+build/
+
+# Operating system
+.DS_Store
