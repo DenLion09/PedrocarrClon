@@ -2,8 +2,10 @@ import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
+import { ContactPage } from './pages/ContactPage'
 import { DestinationsPage } from './pages/DestinationsPage'
 import { HomePage } from './pages/HomePage'
+import { FaqPage, PrivacyPage, TermsPage } from './pages/InformationPages'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import './App.css'
 
@@ -32,36 +34,10 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/destinos" element={<DestinationsPage />} />
-          <Route
-            path="/faq"
-            element={
-              <PlaceholderPage
-                eyebrow="AYUDA"
-                title="Preguntas frecuentes"
-                description="Pronto encontrarás aquí respuestas sobre reservas, equipaje y viajes."
-              />
-            }
-          />
-          <Route
-            path="/terminos"
-            element={
-              <PlaceholderPage
-                eyebrow="INFORMACIÓN"
-                title="Términos y condiciones"
-                description="Las condiciones del servicio estarán disponibles en esta sección."
-              />
-            }
-          />
-          <Route
-            path="/privacidad"
-            element={
-              <PlaceholderPage
-                eyebrow="INFORMACIÓN"
-                title="Política de privacidad"
-                description="La información sobre privacidad estará disponible en esta sección."
-              />
-            }
-          />
+          <Route path="/contacto" element={<ContactPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/terminos" element={<TermsPage />} />
+          <Route path="/privacidad" element={<PrivacyPage />} />
           <Route
             path="*"
             element={
