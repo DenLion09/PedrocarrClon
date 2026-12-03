@@ -11,11 +11,12 @@ import {
   UsersRound,
   X,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   createInitialTripSearchValues,
   TripSearchBar,
 } from '../components/TripSearchBar'
+import { DESTINATIONS } from '../data/destinations'
 
 const benefits = [
   {
@@ -120,11 +121,33 @@ function CubaRouteMap() {
 }
 
 export function HomePage() {
+  const location = useLocation()
+  const navigate = useNavigate()
   const [activeImage, setActiveImage] = useState<number | null>(null)
   const [tripSearchValues, setTripSearchValues] = useState(createInitialTripSearchValues)
   const [showStickySearch, setShowStickySearch] = useState(false)
   const heroRef = useRef<HTMLElement>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const state = location.state as { tripDestination?: unknown } | null
+    if (typeof state?.tripDestination !== 'string') return
+
+    const selectedDestination = DESTINATIONS.find(
+      (destination) => destination.name === state.tripDestination,
+    )
+    if (!selectedDestination) return
+
+    setTripSearchValues((current) => ({
+      ...current,
+      origin: current.origin === selectedDestination.name ? '' : current.origin,
+      destination: selectedDestination.name,
+    }))
+    navigate(
+      { pathname: location.pathname, search: location.search, hash: location.hash },
+      { replace: true, state: null },
+    )
+  }, [location, navigate])
 
   useEffect(() => {
     const updateStickySearch = () => {

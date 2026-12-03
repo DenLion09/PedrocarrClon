@@ -14,8 +14,9 @@ From the repository root:
 - Start development server: `cd frontend && mise exec -- npm run dev`
 - Production build and TypeScript check: `cd frontend && mise exec -- npm run build`
 - Lint: `cd frontend && mise exec -- npm run lint` (runs Oxlint)
+- Lint one file or directory: `cd frontend && mise exec -- npm run lint -- src/path/to/file.tsx`
 
-There is no test script or single-test runner yet. The build runs `tsc -b` before Vite. In the current environment, Oxlint exits with `Illegal instruction`; the TypeScript and production build complete successfully.
+There is no test script or test runner in the repository, so there is currently no command for a single test. The build runs `tsc -b` before Vite. In the current environment, Oxlint exits with `Illegal instruction`; the TypeScript and production build complete successfully.
 
 # Application structure
 
@@ -26,6 +27,17 @@ There is no test script or single-test runner yet. The build runs `tsc -b` befor
 - `frontend/public/images/` contains temporary illustrative images. Their source links and license are recorded in `SOURCES.md`.
 
 The current home page is static/demo content and does not call a backend. Keep route, fare, availability, reservation, and payment state server-authoritative when Django APIs are added.
+
+The React entrypoint is `frontend/src/main.tsx`; it mounts `BrowserRouter` and `App` from `frontend/src/App.tsx`. The planned Django application belongs in `backend/` only; no Django files or API client infrastructure exist yet.
+
+# Data and state conventions
+
+- Trip search state is intentionally lifted: `TripSearchBar` receives `TripSearchValues` and a React state updater, while `HomePage` owns the main search state.
+- The current published destination names are duplicated in `TripSearchBar` and the SRS destination list. When implementing catalog data, keep one canonical typed destination structure that includes both the public destination name and its province, and reuse it in the search and catalog views.
+- Search validation lives in `TripSearchBar`: origin and destination must both be selected, must differ, and require a travel date. Preserve this behavior when adding destination navigation or route pages.
+- The catalog requested by RF-023 through RF-026 must use the complete published destination set and associated provinces. For issue #9, selecting a destination should prefill the destination field in the search experience and must not mutate route availability or pricing locally.
+- Placeholder routes in `App.tsx` are temporary page shells. Replace `/destinos` with the real catalog implementation at the same route rather than introducing route-state-dependent navigation.
+- Do not add faux API responses or persist authoritative reservation, availability, fare, or payment state in browser storage.
 
 # Product and UI conventions
 
