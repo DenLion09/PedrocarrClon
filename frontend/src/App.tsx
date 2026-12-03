@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
+import { DestinationsPage } from './pages/DestinationsPage'
 import { HomePage } from './pages/HomePage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import './App.css'
@@ -30,16 +31,7 @@ function App() {
       <main>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route
-            path="/destinos"
-            element={
-              <PlaceholderPage
-                eyebrow="PRÓXIMAMENTE"
-                title="Destinos"
-                description="Estamos preparando el catálogo de destinos y rutas de PEDROCARR."
-              />
-            }
-          />
+          <Route path="/destinos" element={<DestinationsPage />} />
           <Route
             path="/faq"
             element={

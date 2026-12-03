@@ -10,29 +10,7 @@ import {
   Search,
   UsersRound,
 } from 'lucide-react'
-
-const destinations = [
-  'Aero Habana Terminal 3',
-  'La Habana',
-  'Pinar del Río',
-  'Varadero',
-  'Aero Varadero',
-  'Matanzas',
-  'Cienfuegos',
-  'Santa Clara',
-  'Sancti Spíritus',
-  'Trinidad',
-  'Ciego de Ávila',
-  'Camagüey',
-  'Las Tunas',
-  'Puerto Padre',
-  'Holguín',
-  'Bayamo',
-  'Manzanillo',
-  'Santiago de Cuba',
-  'Guantánamo',
-  'Baracoa',
-]
+import { DESTINATIONS } from '../data/destinations'
 
 function getLocalDateString() {
   const date = new Date()
@@ -131,9 +109,9 @@ export function TripSearchBar({
                   }}
                 >
                   <option value="" disabled>¿De dónde?</option>
-                  {destinations.map((place) => (
-                    <option key={place} value={place} disabled={place === destination}>
-                      {place}
+                  {DESTINATIONS.map((place) => (
+                    <option key={place.name} value={place.name} disabled={place.name === destination}>
+                      {place.name}
                     </option>
                   ))}
                 </select>
@@ -170,9 +148,9 @@ export function TripSearchBar({
                   }}
                 >
                   <option value="" disabled>¿A dónde?</option>
-                  {destinations.map((place) => (
-                    <option key={place} value={place} disabled={place === origin}>
-                      {place}
+                  {DESTINATIONS.map((place) => (
+                    <option key={place.name} value={place.name} disabled={place.name === origin}>
+                      {place.name}
                     </option>
                   ))}
                 </select>
