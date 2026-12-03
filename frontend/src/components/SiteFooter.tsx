@@ -1,7 +1,18 @@
 import { ArrowUpRight, AtSign, BusFront, Link2, MapPin, MessageCircle, Phone } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import type { MouseEvent } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { CONTACT_CHANNELS, CONTACT_DEMO_NOTICE } from '../data/contact'
 
 export function SiteFooter() {
+  const { pathname } = useLocation()
+
+  function scrollToContactForm(event: MouseEvent<HTMLAnchorElement>) {
+    if (pathname !== '/contacto') return
+
+    event.preventDefault()
+    document.getElementById('contact-form-title')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
   return (
     <footer className="site-footer" id="contacto">
       <div className="footer-main">
@@ -20,6 +31,7 @@ export function SiteFooter() {
           <Link to="/destinos">Destinos</Link>
           <Link to="/#beneficios">Nuestro servicio</Link>
           <Link to="/#momentos">Momentos PEDROCARR</Link>
+          <Link to="/contacto#contact-title">Contacto y soporte</Link>
         </div>
 
         <div className="footer-column">
@@ -31,24 +43,25 @@ export function SiteFooter() {
 
         <div className="footer-column footer-contact">
           <h2>Contacto</h2>
-          <p className="contact-disclaimer">
-            Datos provisionales para diseño. Sustituir por información verificada antes de publicar.
-          </p>
+          <p className="contact-disclaimer">{CONTACT_DEMO_NOTICE}</p>
           <address className="contact-list">
-            <span><MapPin size={15} aria-hidden="true" /> Dirección pendiente · La Habana, Cuba</span>
-            <span><Phone size={15} aria-hidden="true" /> +53 000 000 000 · placeholder</span>
-            <span><AtSign size={15} aria-hidden="true" /> contacto@pedrocarr.example</span>
-            <span><MessageCircle size={15} aria-hidden="true" /> WhatsApp · número pendiente</span>
-            <span><Link2 size={15} aria-hidden="true" /> Facebook · enlace pendiente</span>
+            <span><MapPin size={15} aria-hidden="true" /> {CONTACT_CHANNELS.address}</span>
+            <a href={CONTACT_CHANNELS.phoneHref}><Phone size={15} aria-hidden="true" /> {CONTACT_CHANNELS.phone} · muestra</a>
+            <a href={CONTACT_CHANNELS.emailHref}><AtSign size={15} aria-hidden="true" /> {CONTACT_CHANNELS.email}</a>
+            <a href={CONTACT_CHANNELS.whatsappHref} target="_blank" rel="noreferrer">
+              <MessageCircle size={15} aria-hidden="true" /> WhatsApp · enlace de muestra
+            </a>
+            <a href={CONTACT_CHANNELS.facebookHref} target="_blank" rel="noreferrer">
+              <Link2 size={15} aria-hidden="true" /> Facebook · enlace de muestra
+            </a>
           </address>
-          <a
+          <Link
             className="official-link"
-            href="https://www.pedrocarr.com/"
-            target="_blank"
-            rel="noreferrer"
+            to="/contacto#contact-form-title"
+            onClick={scrollToContactForm}
           >
-            Sitio oficial <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
+            Formulario de contacto <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </div>
 

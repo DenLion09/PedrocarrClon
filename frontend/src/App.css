@@ -291,6 +291,23 @@ button {
   transform: translateY(-2px);
 }
 
+.button-primary {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.button-primary:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
+.button-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .hero-visual {
   position: absolute;
   z-index: 0;
@@ -1095,6 +1112,18 @@ button {
   gap: 7px;
 }
 
+.contact-list a {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: inherit;
+  transition: color 150ms ease;
+}
+
+.contact-list a:hover {
+  color: var(--cyan);
+}
+
 .contact-list svg {
   flex: 0 0 auto;
   color: var(--cyan);
@@ -1387,6 +1416,180 @@ button {
   margin-left: 4px;
 }
 
+.contact-page,
+.information-page {
+  min-height: 70vh;
+  padding-bottom: 76px;
+  background: var(--soft);
+}
+
+.contact-intro,
+.information-intro {
+  max-width: 930px;
+  padding-block: 62px 38px;
+}
+
+.contact-intro h1,
+.information-intro h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 800;
+  letter-spacing: -2.4px;
+  line-height: 1.1;
+  scroll-margin-top: calc(var(--site-header-height) + 18px);
+}
+
+.contact-intro > p:last-child,
+.information-intro > p:last-child {
+  max-width: 680px;
+  margin: 15px 0 0;
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.contact-card,
+.contact-form,
+.information-card {
+  padding: 30px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 18px 48px rgb(15 22 41 / 5%);
+}
+
+.contact-card h2,
+.contact-form h2,
+.information-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+}
+
+.contact-form h2 {
+  scroll-margin-top: calc(var(--site-header-height) + 18px);
+}
+
+.contact-demo-notice,
+.information-notice {
+  padding: 12px 14px;
+  color: #684916;
+  background: #fff7e7;
+  border: 1px solid #f4dfb7;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.contact-page-list {
+  display: grid;
+  gap: 17px;
+  margin: 24px 0;
+  color: var(--body);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.contact-page-list > span,
+.contact-page-list > a {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.contact-page-list > a:hover {
+  color: #087cad;
+}
+
+.contact-page-list svg {
+  flex: 0 0 auto;
+  color: #087cad;
+}
+
+.contact-form {
+  display: grid;
+  gap: 17px;
+}
+
+.contact-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  padding: 12px 13px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #cfd7e3;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.contact-form textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.contact-form input:focus-visible,
+.contact-form textarea:focus-visible {
+  outline: 3px solid rgb(0 200 255 / 55%);
+  outline-offset: 2px;
+  border-color: #087cad;
+}
+
+.contact-submit {
+  justify-self: start;
+}
+
+.contact-form-status {
+  min-height: 20px;
+  margin: -5px 0 0;
+  color: #704c12;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.information-content {
+  max-width: 930px;
+}
+
+.information-notice {
+  margin: 0 0 20px;
+}
+
+.information-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.information-card h2 {
+  font-size: 16px;
+}
+
+.information-card p {
+  margin: 12px 0 0;
+  color: var(--body);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
 @media (max-width: 1000px) {
   .page-container,
   .header-inner,
@@ -1629,6 +1832,22 @@ button {
 
   .footer-contact {
     grid-column: 1 / -1;
+  }
+
+  .contact-layout,
+  .information-sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-intro,
+  .information-intro {
+    padding-block: 50px 30px;
+  }
+
+  .contact-card,
+  .contact-form,
+  .information-card {
+    padding: 24px;
   }
 
   .footer-bottom {
