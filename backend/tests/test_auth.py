@@ -92,12 +92,28 @@ def test_login_rejects_non_superuser(api_client):
         password=PASSWORD,
         is_staff=True,
         is_active=True,
+        tipo=User.TipoUsuario.CLIENTE,
     )
 
     response = _login(api_client, email="staff@example.com")
 
     assert response.status_code == 403
-    assert "superadmins" in response.json()["detail"]
+    assert "administradores" in response.json()["detail"]
+
+
+def test_login_rejects_client_with_superuser_flag(api_client):
+    User.objects.create_user(
+        email="cliente@example.com",
+        password=PASSWORD,
+        is_superuser=True,
+        is_staff=True,
+        tipo=User.TipoUsuario.CLIENTE,
+    )
+
+    response = _login(api_client, email="cliente@example.com")
+
+    assert response.status_code == 403
+    assert "administradores" in response.json()["detail"]
 
 
 def test_login_is_throttled(api_client, admin):

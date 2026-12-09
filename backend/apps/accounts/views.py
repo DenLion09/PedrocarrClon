@@ -103,7 +103,12 @@ class PasswordResetRequestView(APIView):
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data["email"]
 
-        user = User.objects.filter(email__iexact=email, is_active=True, is_superuser=True).first()
+        user = User.objects.filter(
+            email__iexact=email,
+            is_active=True,
+            is_superuser=True,
+            tipo=User.TipoUsuario.ADMIN,
+        ).first()
         if user is not None:
             try:
                 send_password_reset_email(user)
@@ -148,7 +153,7 @@ class PasswordResetConfirmView(APIView):
 
 
 class UserViewSet(viewsets.ModelViewSet):
-    """CRUD de superadmins (sin borrado físico)."""
+    """CRUD de usuarios (administradores y clientes), sin borrado físico."""
 
     permission_classes = [IsSuperUser]
     http_method_names = ["get", "post", "patch", "head", "options"]
@@ -170,6 +175,9 @@ class UserViewSet(viewsets.ModelViewSet):
         is_active = self.request.query_params.get("is_active")
         if is_active is not None and is_active.lower() in {"true", "false", "1", "0"}:
             queryset = queryset.filter(is_active=is_active.lower() in {"true", "1"})
+        tipo = self.request.query_params.get("tipo")
+        if tipo in User.TipoUsuario.values:
+            queryset = queryset.filter(tipo=tipo)
         return queryset
 
     def perform_create(self, serializer):
@@ -182,6 +190,7 @@ class UserViewSet(viewsets.ModelViewSet):
             detalle={
                 "email": user.email,
                 "nombre": user.nombre,
+                "tipo": user.tipo,
                 "is_active": user.is_active,
             },
         )
@@ -213,15 +222,23 @@ class UserViewSet(viewsets.ModelViewSet):
             # concurrentes no puedan dejar el panel sin administradores.
             list(
                 User.objects.select_for_update()
-                .filter(is_active=True, is_superuser=True)
+                .filter(
+                    is_active=True,
+                    is_superuser=True,
+                    tipo=User.TipoUsuario.ADMIN,
+                )
                 .values_list("pk", flat=True)
             )
 
             if deactivating:
-                active_superusers = User.objects.filter(is_active=True, is_superuser=True).count()
+                active_superusers = User.objects.filter(
+                    is_active=True,
+                    is_superuser=True,
+                    tipo=User.TipoUsuario.ADMIN,
+                ).count()
                 if active_superusers <= 1:
                     raise ValidationError(
-                        {"is_active": ["No se puede desactivar al último superadmin activo."]}
+                        {"is_active": ["No se puede desactivar al último administrador activo."]}
                     )
                 if instance.pk == self.request.user.pk:
                     raise ValidationError({"is_active": ["No puedes desactivar tu propia cuenta."]})
@@ -236,6 +253,7 @@ class UserViewSet(viewsets.ModelViewSet):
             detalle={
                 "campos": sorted(serializer.validated_data.keys()),
                 "email": user.email,
+                "tipo": user.tipo,
                 "is_active": user.is_active,
             },
         )
@@ -243,6 +261,14 @@ class UserViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="reset-password")
     def reset_password(self, request, pk=None):
         user = self.get_object()
+        if user.tipo != User.TipoUsuario.ADMIN:
+            raise ValidationError(
+                {
+                    "detail": [
+                        "Los clientes no inician sesión; no tienen contraseña que restablecer."
+                    ]
+                }
+            )
         if not user.is_active:
             raise ValidationError(
                 {

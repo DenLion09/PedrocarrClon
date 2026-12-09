@@ -19,6 +19,8 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
+        # Un superusuario es siempre un administrador del panel.
+        extra_fields["tipo"] = "admin"
 
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Un superusuario debe tener is_staff=True")

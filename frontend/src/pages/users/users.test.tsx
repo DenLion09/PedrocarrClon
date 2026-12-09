@@ -32,6 +32,7 @@ vi.mock('@/lib/auth-context', () => ({
       id: 1,
       email: 'admin@example.com',
       nombre: 'Admin',
+      tipo: 'admin',
       is_active: true,
       is_superuser: true,
       is_staff: true,
@@ -49,6 +50,7 @@ function buildUser(overrides: Partial<User> = {}): User {
     id: 1,
     email: 'admin@example.com',
     nombre: 'Admin',
+    tipo: 'admin',
     is_active: true,
     is_superuser: true,
     is_staff: true,
@@ -105,11 +107,55 @@ describe('UsersPage', () => {
       expect(createUserMock).toHaveBeenCalledWith({
         email: 'nuevo@example.com',
         nombre: 'Nuevo Admin',
+        tipo: 'admin',
         is_active: true,
         password: 'ClaveSegura123',
       })
     })
 
     expect(await screen.findByText('Usuario creado.')).toBeInTheDocument()
+  })
+
+  it('crea un cliente sin contraseña', async () => {
+    listUsersMock.mockResolvedValue(buildPage([]))
+    createUserMock.mockResolvedValue(
+      buildUser({ id: 4, email: 'cliente@example.com', nombre: 'Cliente Nuevo', tipo: 'cliente' }),
+    )
+
+    const user = userEvent.setup()
+    renderWithProviders(<UsersPage />)
+
+    await screen.findByText('No hay usuarios que coincidan con el filtro.')
+    await user.click(screen.getByRole('button', { name: 'Nuevo usuario' }))
+
+    await user.type(screen.getByLabelText('Nombre'), 'Cliente Nuevo')
+    await user.type(screen.getByLabelText('Correo electrónico'), 'cliente@example.com')
+    await user.selectOptions(screen.getByLabelText('Tipo de usuario'), 'cliente')
+
+    expect(screen.queryByLabelText('Contraseña temporal')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    await waitFor(() => {
+      expect(createUserMock).toHaveBeenCalledWith({
+        email: 'cliente@example.com',
+        nombre: 'Cliente Nuevo',
+        tipo: 'cliente',
+        is_active: true,
+      })
+    })
+  })
+
+  it('filtra por tipo de usuario', async () => {
+    listUsersMock.mockResolvedValue(buildPage([]))
+
+    const user = userEvent.setup()
+    renderWithProviders(<UsersPage />)
+
+    await screen.findByText('No hay usuarios que coincidan con el filtro.')
+    await user.selectOptions(screen.getByLabelText('Filtrar por tipo'), 'cliente')
+
+    await waitFor(() => {
+      expect(listUsersMock).toHaveBeenCalledWith(expect.objectContaining({ tipo: 'cliente' }))
+    })
   })
 })

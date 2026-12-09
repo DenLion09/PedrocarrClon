@@ -15,7 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useAuth } from '@/lib/auth-context'
-import { ApiError, listUsers, updateUser, type User } from '@/lib/api'
+import { ApiError, listUsers, updateUser, type User, type UserType } from '@/lib/api'
 
 import { ResetPasswordDialog } from './reset-password-dialog'
 import { UserFormDialog } from './user-form-dialog'
@@ -33,6 +33,7 @@ function formatDate(value: string | null): string {
 }
 
 type StatusFilter = 'all' | 'active' | 'inactive'
+type TypeFilter = 'all' | UserType
 type Feedback = { variant: 'success' | 'destructive'; message: string }
 
 export function UsersPage() {
@@ -43,6 +44,7 @@ export function UsersPage() {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<StatusFilter>('all')
+  const [tipo, setTipo] = useState<TypeFilter>('all')
   const [feedback, setFeedback] = useState<Feedback | null>(null)
 
   const [formOpen, setFormOpen] = useState(false)
@@ -58,12 +60,13 @@ export function UsersPage() {
   }, [searchInput])
 
   const usersQuery = useQuery({
-    queryKey: ['users', { page, search, status }],
+    queryKey: ['users', { page, search, status, tipo }],
     queryFn: () =>
       listUsers({
         page,
         search,
         isActive: status === 'all' ? undefined : status === 'active',
+        tipo: tipo === 'all' ? undefined : tipo,
       }),
     placeholderData: keepPreviousData,
   })
@@ -95,7 +98,7 @@ export function UsersPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Usuarios</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Superadmins con acceso total al panel.
+            Administradores y clientes del panel.
           </p>
         </div>
         <Button
@@ -141,6 +144,20 @@ export function UsersPage() {
         </div>
 
         <select
+          aria-label="Filtrar por tipo"
+          className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          value={tipo}
+          onChange={(event) => {
+            setTipo(event.target.value as TypeFilter)
+            setPage(1)
+          }}
+        >
+          <option value="all">Todos los tipos</option>
+          <option value="admin">Administradores</option>
+          <option value="cliente">Clientes</option>
+        </select>
+
+        <select
           aria-label="Filtrar por estado"
           className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           value={status}
@@ -177,6 +194,7 @@ export function UsersPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Usuario</TableHead>
+              <TableHead>Tipo</TableHead>
               <TableHead>Estado</TableHead>
               <TableHead>Último acceso</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
@@ -185,7 +203,7 @@ export function UsersPage() {
           <TableBody>
             {usersQuery.isPending && (
               <TableRow>
-                <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
+                <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
                   Cargando usuarios…
                 </TableCell>
               </TableRow>
@@ -193,7 +211,7 @@ export function UsersPage() {
 
             {!usersQuery.isPending && users.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
+                <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
                   No hay usuarios que coincidan con el filtro.
                 </TableCell>
               </TableRow>
@@ -204,6 +222,11 @@ export function UsersPage() {
                 <TableCell>
                   <div className="font-medium">{user.nombre || 'Sin nombre'}</div>
                   <div className="text-xs text-muted-foreground">{user.email}</div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant={user.tipo === 'admin' ? 'default' : 'outline'}>
+                    {user.tipo === 'admin' ? 'Administrador' : 'Cliente'}
+                  </Badge>
                 </TableCell>
                 <TableCell>
                   <Badge variant={user.is_active ? 'success' : 'secondary'}>
@@ -241,11 +264,13 @@ export function UsersPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      disabled={!user.is_active}
+                      disabled={!user.is_active || user.tipo !== 'admin'}
                       title={
-                        user.is_active
-                          ? undefined
-                          : 'Activa el usuario antes de restablecer su contraseña.'
+                        user.tipo !== 'admin'
+                          ? 'Los clientes no inician sesión; no tienen contraseña que restablecer.'
+                          : user.is_active
+                            ? undefined
+                            : 'Activa el usuario antes de restablecer su contraseña.'
                       }
                       onClick={() => setResetUser(user)}
                     >

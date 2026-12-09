@@ -13,7 +13,14 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ApiError, createUser, updateUser, type User, type UserPayload } from '@/lib/api'
+import {
+  ApiError,
+  createUser,
+  updateUser,
+  type User,
+  type UserPayload,
+  type UserType,
+} from '@/lib/api'
 
 interface UserFormDialogProps {
   open: boolean
@@ -28,6 +35,7 @@ export function UserFormDialog({ open, onOpenChange, user, onSaved }: UserFormDi
 
   const [nombre, setNombre] = useState(user?.nombre ?? '')
   const [email, setEmail] = useState(user?.email ?? '')
+  const [tipo, setTipo] = useState<UserType>(user?.tipo ?? 'admin')
   const [password, setPassword] = useState('')
   const [isActive, setIsActive] = useState(user?.is_active ?? true)
   const [error, setError] = useState<string | null>(null)
@@ -52,7 +60,10 @@ export function UserFormDialog({ open, onOpenChange, user, onSaved }: UserFormDi
     setError(null)
 
     const payload: UserPayload = { email, nombre, is_active: isActive }
-    if (!isEditing) payload.password = password
+    if (!isEditing) {
+      payload.tipo = tipo
+      if (tipo === 'admin') payload.password = password
+    }
 
     await mutation.mutateAsync(payload).catch(() => undefined)
   }
@@ -64,8 +75,8 @@ export function UserFormDialog({ open, onOpenChange, user, onSaved }: UserFormDi
           <DialogTitle>{isEditing ? 'Editar usuario' : 'Nuevo usuario'}</DialogTitle>
           <DialogDescription>
             {isEditing
-              ? 'Actualiza los datos del superadmin. La contraseña se cambia desde la acción de restablecimiento.'
-              : 'Crea otro superadmin con acceso total al panel.'}
+              ? 'Actualiza los datos del usuario. La contraseña se cambia desde la acción de restablecimiento.'
+              : 'Crea un administrador con acceso al panel o un cliente sin acceso.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -99,7 +110,29 @@ export function UserFormDialog({ open, onOpenChange, user, onSaved }: UserFormDi
             />
           </div>
 
-          {!isEditing && (
+          {isEditing ? (
+            <div className="space-y-2">
+              <span className="text-sm font-medium">Tipo</span>
+              <p className="text-sm text-muted-foreground">
+                {tipo === 'admin' ? 'Administrador (accede al panel)' : 'Cliente (sin acceso)'}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <Label htmlFor="user-tipo">Tipo de usuario</Label>
+              <select
+                id="user-tipo"
+                className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                value={tipo}
+                onChange={(event) => setTipo(event.target.value as UserType)}
+              >
+                <option value="admin">Administrador (accede al panel)</option>
+                <option value="cliente">Cliente (sin acceso)</option>
+              </select>
+            </div>
+          )}
+
+          {!isEditing && tipo === 'admin' && (
             <div className="space-y-2">
               <Label htmlFor="user-password">Contraseña temporal</Label>
               <Input

@@ -9,8 +9,20 @@ from apps.accounts.managers import UserManager
 class User(AbstractBaseUser, PermissionsMixin):
     """Usuario del panel. Solo los superadmins acceden (RN-01)."""
 
+    class TipoUsuario(models.TextChoices):
+        ADMIN = "admin", _("Administrador")
+        CLIENTE = "cliente", _("Cliente")
+
     email = models.EmailField(_("correo electrónico"), unique=True)
     nombre = models.CharField(_("nombre"), max_length=150, blank=True)
+    tipo = models.CharField(
+        _("tipo de usuario"),
+        max_length=10,
+        choices=TipoUsuario.choices,
+        default=TipoUsuario.CLIENTE,
+        db_index=True,
+        help_text=_("Solo los administradores pueden iniciar sesión en el panel."),
+    )
     is_staff = models.BooleanField(
         _("acceso al admin"),
         default=False,

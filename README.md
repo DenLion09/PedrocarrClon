@@ -60,9 +60,15 @@ Vite sirve en `http://localhost:5173` y redirige `/api` al backend en el puerto
 
 - `GET /api/v1/auth/csrf/` fija la cookie CSRF.
 - `POST /api/v1/auth/login/` y `POST /api/v1/auth/logout/` usan sesión.
-- `GET /api/v1/auth/me/` devuelve el superadmin autenticado.
+- `GET /api/v1/auth/me/` devuelve el administrador autenticado.
 - `GET/POST /api/v1/users/` y `GET/PATCH /api/v1/users/{id}/` gestionan
-  superadmins (no hay borrado: se desactivan).
+  administradores y clientes (no hay borrado: se desactivan). El campo `tipo`
+  distingue `admin` (accede al panel) de `cliente` (solo se gestiona) y se puede
+  filtrar con `?tipo=admin|cliente`.
+- Solo los usuarios con `tipo=admin`, `is_superuser` e `is_active` pueden
+  iniciar sesión; los clientes no tienen contraseña utilizable.
+- `POST /api/v1/users/{id}/reset-password/` solo aplica a administradores
+  activos.
 - `POST /api/v1/auth/password-reset/` solicita un enlace por email y
   `POST /api/v1/auth/password-reset/confirm/` lo confirma.
 - `POST /api/v1/users/{id}/reset-password/` envía el enlace a otro usuario.
@@ -74,6 +80,19 @@ quedan en `AuditLog` y son visibles en el admin de Django.
 
 La sesión está configurada para **caducar al cerrar el navegador**
 (`SESSION_EXPIRE_AT_BROWSER_CLOSE=True`, ajustable por entorno).
+
+### Datos de demostración
+
+Con `DJANGO_DEBUG=True`:
+
+```bash
+cd backend
+.venv/bin/python manage.py seed_demo_users
+```
+
+Crea administradores y clientes de ejemplo (idempotente). Los administradores
+usan la contraseña `ClaveSegura123`; los clientes no tienen contraseña. En
+producción exige `--force`.
 
 ## Comandos de verificación
 

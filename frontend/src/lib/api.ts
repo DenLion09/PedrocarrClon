@@ -97,10 +97,13 @@ export function getHealth() {
 
 // --- Autenticación -----------------------------------------------------------
 
+export type UserType = 'admin' | 'cliente'
+
 export interface User {
   id: number
   email: string
   nombre: string
+  tipo: UserType
   is_active: boolean
   is_superuser: boolean
   is_staff: boolean
@@ -149,6 +152,7 @@ export function confirmPasswordReset(input: { uid: string; token: string; passwo
 export interface UserPayload {
   email: string
   nombre: string
+  tipo?: UserType
   password?: string
   is_active?: boolean
 }
@@ -157,13 +161,15 @@ export interface ListUsersParams {
   page?: number
   search?: string
   isActive?: boolean
+  tipo?: UserType
 }
 
-export function listUsers({ page = 1, search, isActive }: ListUsersParams = {}) {
+export function listUsers({ page = 1, search, isActive, tipo }: ListUsersParams = {}) {
   const params = new URLSearchParams()
   params.set('page', String(page))
   if (search) params.set('search', search)
   if (isActive !== undefined) params.set('is_active', isActive ? 'true' : 'false')
+  if (tipo) params.set('tipo', tipo)
 
   return apiFetch<Paginated<User>>(`/users/?${params.toString()}`)
 }

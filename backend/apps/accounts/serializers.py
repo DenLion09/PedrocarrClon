@@ -60,15 +60,15 @@ class LoginSerializer(serializers.Serializer):
         if not user.is_active:
             raise PermissionDenied("La cuenta está desactivada.")
 
-        if not user.is_superuser:
-            raise PermissionDenied("Solo los superadmins pueden acceder al panel.")
+        if not user.is_superuser or user.tipo != User.TipoUsuario.ADMIN:
+            raise PermissionDenied("Solo los administradores pueden acceder al panel.")
 
         attrs["user"] = user
         return attrs
 
 
 class UserSerializer(serializers.ModelSerializer):
-    """Representación de un usuario superadmin (solo lectura)."""
+    """Representación de un usuario del panel (solo lectura)."""
 
     class Meta:
         model = User
@@ -76,6 +76,7 @@ class UserSerializer(serializers.ModelSerializer):
             "id",
             "email",
             "nombre",
+            "tipo",
             "is_active",
             "is_superuser",
             "is_staff",
@@ -87,31 +88,49 @@ class UserSerializer(serializers.ModelSerializer):
 
 class UserCreateSerializer(serializers.ModelSerializer):
     email = serializers.EmailField()
-    password = serializers.CharField(write_only=True, trim_whitespace=False)
+    tipo = serializers.ChoiceField(choices=User.TipoUsuario.choices)
+    password = serializers.CharField(write_only=True, required=False, trim_whitespace=False)
 
     class Meta:
         model = User
-        fields = ("id", "email", "nombre", "password", "is_active")
+        fields = ("id", "email", "nombre", "tipo", "password", "is_active")
         read_only_fields = ("id",)
 
     def validate_email(self, value: str) -> str:
         return _validate_unique_email(value)
 
     def validate(self, attrs):
-        attrs["password"] = _validate_new_password(
-            attrs["password"],
-            user=User(email=attrs.get("email", ""), nombre=attrs.get("nombre", "")),
-        )
+        tipo = attrs["tipo"]
+        if tipo == User.TipoUsuario.ADMIN:
+            password = attrs.get("password")
+            if not password:
+                raise serializers.ValidationError(
+                    {"password": ["La contraseña es obligatoria para administradores."]}
+                )
+            attrs["password"] = _validate_new_password(
+                password,
+                user=User(
+                    email=attrs.get("email", ""),
+                    nombre=attrs.get("nombre", ""),
+                ),
+            )
+        else:
+            attrs.pop("password", None)
         return attrs
 
     def create(self, validated_data):
-        password = validated_data.pop("password")
+        tipo = validated_data["tipo"]
+        password = validated_data.pop("password", None)
+        is_admin = tipo == User.TipoUsuario.ADMIN
         user = User(
             **validated_data,
-            is_staff=True,
-            is_superuser=True,
+            is_staff=is_admin,
+            is_superuser=is_admin,
         )
-        user.set_password(password)
+        if is_admin:
+            user.set_password(password)
+        else:
+            user.set_unusable_password()
         user.save()
         return user
 
@@ -154,7 +173,12 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     def _get_user(uidb64: str) -> User | None:
         try:
             uid = force_str(urlsafe_base64_decode(uidb64))
-            return User.objects.get(pk=uid, is_active=True, is_superuser=True)
+            return User.objects.get(
+                pk=uid,
+                is_active=True,
+                is_superuser=True,
+                tipo=User.TipoUsuario.ADMIN,
+            )
         except (TypeError, ValueError, OverflowError, User.DoesNotExist):
             return None
 

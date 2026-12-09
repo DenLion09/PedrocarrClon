@@ -47,6 +47,7 @@ def test_list_is_paginated_and_never_exposes_passwords(auth_client, admin):
             User(
                 email=f"user{i:03d}@example.com",
                 nombre=f"Usuario {i}",
+                tipo=User.TipoUsuario.ADMIN,
                 is_superuser=True,
                 is_staff=True,
                 is_active=True,
@@ -84,12 +85,28 @@ def test_list_supports_search_and_active_filter(auth_client, admin):
     ]
 
 
+def test_list_filters_by_user_type(auth_client, admin):
+    User.objects.create_user(
+        email="cliente.filtro@example.com",
+        nombre="Cliente Filtro",
+        tipo=User.TipoUsuario.CLIENTE,
+    )
+
+    clientes = auth_client.get(USERS_URL, {"tipo": "cliente"})
+    assert clientes.status_code == 200
+    assert [user["email"] for user in clientes.json()["results"]] == ["cliente.filtro@example.com"]
+
+    admins = auth_client.get(USERS_URL, {"tipo": "admin"})
+    assert [user["email"] for user in admins.json()["results"]] == ["admin@example.com"]
+
+
 def test_create_user_forces_superuser_flags_and_logs_audit(auth_client, admin):
     response = auth_client.post(
         USERS_URL,
         {
             "email": "Nuevo@Example.com",
             "nombre": "Nuevo Admin",
+            "tipo": "admin",
             "password": PASSWORD,
             "is_active": True,
         },
@@ -99,11 +116,13 @@ def test_create_user_forces_superuser_flags_and_logs_audit(auth_client, admin):
     assert response.status_code == 201
     body = response.json()
     assert body["email"] == "nuevo@example.com"
+    assert body["tipo"] == "admin"
     assert "password" not in body
 
     created = User.objects.get(email="nuevo@example.com")
     assert created.is_superuser is True
     assert created.is_staff is True
+    assert created.tipo == User.TipoUsuario.ADMIN
     assert created.check_password(PASSWORD)
 
     audit = AuditLog.objects.get(accion="user.create")
@@ -118,6 +137,7 @@ def test_create_rejects_duplicate_email_case_insensitive(auth_client, admin):
         {
             "email": "ADMIN@example.com",
             "nombre": "Duplicado",
+            "tipo": "admin",
             "password": PASSWORD,
         },
         format="json",
@@ -127,12 +147,50 @@ def test_create_rejects_duplicate_email_case_insensitive(auth_client, admin):
     assert response.json()["email"] == ["Ya existe un usuario con este correo."]
 
 
+def test_create_admin_requires_password(auth_client, admin):
+    response = auth_client.post(
+        USERS_URL,
+        {
+            "email": "sinclave@example.com",
+            "nombre": "Sin Clave",
+            "tipo": "admin",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "password" in response.json()
+
+
+def test_create_client_without_password(auth_client, admin):
+    response = auth_client.post(
+        USERS_URL,
+        {
+            "email": "cliente@example.com",
+            "nombre": "Cliente de Prueba",
+            "tipo": "cliente",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.json()["tipo"] == "cliente"
+
+    created = User.objects.get(email="cliente@example.com")
+    assert created.tipo == User.TipoUsuario.CLIENTE
+    assert created.is_superuser is False
+    assert created.is_staff is False
+    assert created.is_active is True
+    assert created.has_usable_password() is False
+
+
 def test_create_rejects_weak_password(auth_client, admin):
     response = auth_client.post(
         USERS_URL,
         {
             "email": "debil@example.com",
             "nombre": "Débil",
+            "tipo": "admin",
             "password": "12345678",
         },
         format="json",
@@ -171,7 +229,7 @@ def test_cannot_deactivate_last_active_superuser(auth_client, admin):
     response = auth_client.patch(f"{USERS_URL}{admin.pk}/", {"is_active": False}, format="json")
 
     assert response.status_code == 400
-    assert "último superadmin" in response.json()["is_active"][0]
+    assert "último administrador" in response.json()["is_active"][0]
 
     admin.refresh_from_db()
     assert admin.is_active is True
@@ -229,6 +287,19 @@ def test_password_reset_email_returns_404_for_unknown_user(auth_client, admin, m
     response = auth_client.post(f"{USERS_URL}99999/reset-password/")
 
     assert response.status_code == 404
+    assert mailoutbox == []
+
+
+def test_client_password_reset_is_rejected(auth_client, admin, mailoutbox):
+    cliente = User.objects.create_user(
+        email="cliente.reset@example.com",
+        nombre="Cliente Reset",
+        tipo=User.TipoUsuario.CLIENTE,
+    )
+
+    response = auth_client.post(f"{USERS_URL}{cliente.pk}/reset-password/")
+
+    assert response.status_code == 400
     assert mailoutbox == []
 
 
