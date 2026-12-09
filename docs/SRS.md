@@ -69,9 +69,8 @@ Prioridad: **M** = must, **S** = should, **C** = could.
 
 | ID | Requisito | Prio |
 |----|-----------|------|
-| RF-DES-01 | CRUD de destinos: nombre, provincia, país (Cuba por defecto), descripción, imagen, activo. | M |
-| RF-DES-02 | Listar con búsqueda por nombre/provincia y filtro por activo. | M |
-| RF-DES-03 | Validar nombre único por provincia. | M |
+| RF-DES-01 | CRUD de destinos: nombre, provincia, país (Cuba por defecto), descripción, imagen, estado (activo o inactivo). | M |
+| RF-DES-03 | Los destinos deben ser únicos (nombre único). | M |
 
 ### 4.3 Rutas (`RF-RUT`)
 
@@ -153,7 +152,7 @@ Prioridad: **M** = must, **S** = should, **C** = could.
 | Entidad | Campos principales |
 |---------|--------------------|
 | `User` | email (único), password, nombre, `is_superuser`, `is_active`, timestamps |
-| `Destination` | nombre, provincia, país, descripción, imagen, activo |
+| `Destination` | nombre (único), provincia, país, descripción, imagen, estado (activo/inactivo) |
 | `Route` | origen (FK Destination), destino (FK Destination), tipo_transporte, duración_min, distancia_km, activo |
 | `Rate` | ruta (FK), moneda, tipo_pasajero (`adulto`/`niño`), precio, vigente_desde, vigente_hasta, activo |
 | `ExchangeRate` | moneda_origen, moneda_destino, tasa, fecha |
