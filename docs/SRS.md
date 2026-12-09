@@ -101,6 +101,7 @@ Prioridad: **M** = must, **S** = should, **C** = could.
 | RF-RES-04 | Editar y cancelar reservas; conservar historial de cambios de estado. | M |
 | RF-RES-05 | Listar con búsqueda por cliente/documento y filtros por estado, ruta y rango de fechas. | M |
 | RF-RES-06 | Pantalla de detalle de una reserva (solo lectura) con: datos del cliente y de la ruta, estado actual, total y moneda, lista de pasajeros, pagos registrados (monto y estado) y notificaciones WhatsApp enviadas (fecha y estado). Las acciones de edición y cancelación son RF-RES-04. | M |
+| RF-RES-08 | Notificar al cliente por WhatsApp cuando una reserva se modifique o se elimine (baja lógica), registrando el envío. Si la notificación falla, la operación no se revierte y el envío queda para reintento. | M |
 
 ### 4.6 Pagos (`RF-PAG`)
 
@@ -131,6 +132,7 @@ Prioridad: **M** = must, **S** = should, **C** = could.
 - RN-06: Toda fecha/hora se almacena y expone en `America/Havana`.
 - RN-07: El total de una reserva = Σ (precio de tarifa × pasajeros del tipo correspondiente).
 - RN-08: No se puede cancelar una reserva ya `completada`.
+- RN-09: Toda modificación o baja (eliminación lógica) de una reserva dispara una notificación WhatsApp al cliente. Un fallo de envío se registra para reintento y no revierte la operación.
 
 ## 6. Requisitos no funcionales
 
@@ -155,7 +157,7 @@ Prioridad: **M** = must, **S** = should, **C** = could.
 | `Route` | origen (FK Destination), destino (FK Destination), tipo_transporte, duración_min, distancia_km, activo |
 | `Rate` | ruta (FK), moneda, tipo_pasajero (`adulto`/`niño`), precio, vigente_desde, vigente_hasta, activo |
 | `ExchangeRate` | moneda_origen, moneda_destino, tasa, fecha |
-| `Booking` | cliente_nombre, cliente_documento, cliente_telefono, cliente_email, ruta (FK), fecha_viaje, estado, moneda, total, tasa_snapshot, timestamps |
+| `Booking` | cliente_nombre, cliente_documento, cliente_telefono, cliente_email, ruta (FK), fecha_viaje, estado, moneda, total, tasa_snapshot, timestamps, deleted_at (baja lógica) |
 | `Passenger` | reserva (FK), nombre, tipo, documento |
 | `Payment` | reserva (FK), monto, moneda, método, referencia_externa, estado, timestamps |
 | `Notification` | reserva (FK), canal (`whatsapp`), plantilla, destino, estado, error, timestamps |
