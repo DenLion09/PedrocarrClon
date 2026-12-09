@@ -56,6 +56,44 @@ npm run dev
 Vite sirve en `http://localhost:5173` y redirige `/api` al backend en el puerto
 8000. Configura `VITE_API_URL` en `frontend/.env` si necesitas otro destino.
 
+## Autenticación y usuarios
+
+- `GET /api/v1/auth/csrf/` fija la cookie CSRF.
+- `POST /api/v1/auth/login/` y `POST /api/v1/auth/logout/` usan sesión.
+- `GET /api/v1/auth/me/` devuelve el administrador autenticado.
+- `GET/POST /api/v1/users/` y `GET/PATCH /api/v1/users/{id}/` gestionan
+  administradores y clientes (no hay borrado: se desactivan). El campo `tipo`
+  distingue `admin` (accede al panel) de `cliente` (solo se gestiona) y se puede
+  filtrar con `?tipo=admin|cliente`.
+- Solo los usuarios con `tipo=admin`, `is_superuser` e `is_active` pueden
+  iniciar sesión en el panel. Los clientes se gestionan aquí pero no acceden.
+- `POST /api/v1/users/{id}/reset-password/` envía el enlace a cualquier usuario
+  activo, sea administrador o cliente.
+- `POST /api/v1/auth/password-reset/` solicita un enlace por email y
+  `POST /api/v1/auth/password-reset/confirm/` lo confirma.
+- `POST /api/v1/users/{id}/reset-password/` envía el enlace a otro usuario.
+
+El correo usa la consola en desarrollo (`EMAIL_BACKEND` sin definir y
+`DJANGO_DEBUG=True`). Para SMTP configura `EMAIL_*`, `DEFAULT_FROM_EMAIL` y
+`FRONTEND_URL` en `backend/.env` (ver `.env.example`). Las acciones críticas
+quedan en `AuditLog` y son visibles en el admin de Django.
+
+La sesión está configurada para **caducar al cerrar el navegador**
+(`SESSION_EXPIRE_AT_BROWSER_CLOSE=True`, ajustable por entorno).
+
+### Datos de demostración
+
+Con `DJANGO_DEBUG=True`:
+
+```bash
+cd backend
+.venv/bin/python manage.py seed_demo_users
+```
+
+Crea administradores y clientes de ejemplo (idempotente). Los administradores
+usan la contraseña `ClaveSegura123`; los clientes no tienen contraseña. En
+producción exige `--force`.
+
 ## Comandos de verificación
 
 | Dónde | Comando | Qué hace |

@@ -9,7 +9,7 @@ class UserManager(BaseUserManager):
     def create_user(self, email: str, password: str | None = None, **extra_fields):
         if not email:
             raise ValueError("El email es obligatorio")
-        email = self.normalize_email(email)
+        email = self.normalize_email(email).lower()
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
@@ -19,6 +19,8 @@ class UserManager(BaseUserManager):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
+        # Un superusuario es siempre un administrador del panel.
+        extra_fields["tipo"] = "admin"
 
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Un superusuario debe tener is_staff=True")

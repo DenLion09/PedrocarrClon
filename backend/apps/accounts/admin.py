@@ -8,14 +8,14 @@ from apps.accounts.models import User
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     ordering = ("email",)
-    list_display = ("email", "nombre", "is_active", "is_superuser", "date_joined")
-    list_filter = ("is_active", "is_superuser", "is_staff")
+    list_display = ("email", "nombre", "tipo", "is_active", "is_superuser", "date_joined")
+    list_filter = ("tipo", "is_active", "is_superuser", "is_staff")
     search_fields = ("email", "nombre")
     readonly_fields = ("last_login", "date_joined")
 
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        (_("Datos personales"), {"fields": ("nombre",)}),
+        (_("Datos personales"), {"fields": ("nombre", "tipo")}),
         (
             _("Permisos"),
             {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")},
@@ -28,7 +28,7 @@ class UserAdmin(BaseUserAdmin):
             None,
             {
                 "classes": ("wide",),
-                "fields": ("email", "nombre", "password1", "password2"),
+                "fields": ("email", "nombre", "tipo", "password1", "password2"),
             },
         ),
     )
