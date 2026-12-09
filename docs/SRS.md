@@ -5,10 +5,10 @@
 
 ## 1. Propósito y alcance
 
-Panel interno de administración para una agencia de viajes nacional de Cuba. Uso
-exclusivo de **superadmins**. Permite gestionar el catálogo de viajes (destinos,
-rutas y tarifas) y las reservas de clientes, con cobros vía pasarela de pago y
-notificaciones por WhatsApp.
+Panel interno de administración para una agencia privada de ómnibus nacionales
+de Cuba. Uso exclusivo de **superadmins**. Permite gestionar el catálogo de rutas
+(destinos, rutas y tarifas) y las reservas de pasajeros, con cobros vía pasarela
+de pago y notificaciones por WhatsApp.
 
 **Dentro del alcance inicial**
 

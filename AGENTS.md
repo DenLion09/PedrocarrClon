@@ -2,7 +2,7 @@
 
 ## Project
 
-Panel de administración (greenfield) para una agencia de viajes nacional de Cuba.
+Panel de administración (greenfield) para una agencia privada de ómnibus nacionales de Cuba.
 Backend **Django + DRF**, frontend **React + Vite + TypeScript**, UI con
 **Tailwind + shadcn/ui**. Requisitos completos en `docs/SRS.md`; ese documento
 manda si hay conflicto con este archivo.
