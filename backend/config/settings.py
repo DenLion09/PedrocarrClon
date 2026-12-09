@@ -118,6 +118,12 @@ CORS_ALLOWED_ORIGINS = env_list(
 CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", ",".join(CORS_ALLOWED_ORIGINS))
 
+# --- Sesiones ----------------------------------------------------------------
+# El panel lo usan superadmins, a menudo en equipos compartidos: la cookie de
+# sesión debe desaparecer al cerrar el navegador. El registro en servidor sigue
+# caducando según SESSION_COOKIE_AGE (14 días por defecto).
+SESSION_EXPIRE_AT_BROWSER_CLOSE = env_bool("SESSION_EXPIRE_AT_BROWSER_CLOSE", default=True)
+
 # --- Django REST Framework ----------------------------------------------------
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [

@@ -72,6 +72,9 @@ El correo usa la consola en desarrollo (`EMAIL_BACKEND` sin definir y
 `FRONTEND_URL` en `backend/.env` (ver `.env.example`). Las acciones críticas
 quedan en `AuditLog` y son visibles en el admin de Django.
 
+La sesión está configurada para **caducar al cerrar el navegador**
+(`SESSION_EXPIRE_AT_BROWSER_CLOSE=True`, ajustable por entorno).
+
 ## Comandos de verificación
 
 | Dónde | Comando | Qué hace |

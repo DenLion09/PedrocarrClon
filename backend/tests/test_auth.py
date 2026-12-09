@@ -60,6 +60,15 @@ def test_login_success_is_case_insensitive_and_exposes_me(api_client, admin):
     assert AuditLog.objects.filter(accion="auth.login", usuario=admin).exists()
 
 
+def test_login_sets_session_cookie_that_expires_on_browser_close(api_client, admin):
+    response = _login(api_client)
+
+    assert response.status_code == 200
+    session_cookie = response.cookies["sessionid"]
+    assert not session_cookie["max-age"]
+    assert not session_cookie["expires"]
+
+
 def test_login_rejects_wrong_password(api_client, admin):
     response = _login(api_client, password="Incorrecta123")
 
