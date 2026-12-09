@@ -100,8 +100,7 @@ Prioridad: **M** = must, **S** = should, **C** = could.
 | RF-RES-03 | Calcular y persistir el total y la moneda al crear/editar. | M |
 | RF-RES-04 | Editar y cancelar reservas; conservar historial de cambios de estado. | M |
 | RF-RES-05 | Listar con búsqueda por cliente/documento y filtros por estado, ruta y rango de fechas. | M |
-| RF-RES-06 | Ver detalle con pasajeros, pagos y notificaciones asociadas. | M |
-| RF-RES-07 | Generar resumen/comprobante de la reserva (PDF o impresión). | C |
+| RF-RES-06 | Pantalla de detalle de una reserva (solo lectura) con: datos del cliente y de la ruta, estado actual, total y moneda, lista de pasajeros, pagos registrados (monto y estado) y notificaciones WhatsApp enviadas (fecha y estado). Las acciones de edición y cancelación son RF-RES-04. | M |
 
 ### 4.6 Pagos (`RF-PAG`)
 
