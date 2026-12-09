@@ -264,13 +264,11 @@ export function UsersPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      disabled={!user.is_active || user.tipo !== 'admin'}
+                      disabled={!user.is_active}
                       title={
-                        user.tipo !== 'admin'
-                          ? 'Los clientes no inician sesión; no tienen contraseña que restablecer.'
-                          : user.is_active
-                            ? undefined
-                            : 'Activa el usuario antes de restablecer su contraseña.'
+                        user.is_active
+                          ? undefined
+                          : 'Activa el usuario antes de restablecer su contraseña.'
                       }
                       onClick={() => setResetUser(user)}
                     >

@@ -190,6 +190,36 @@ def test_password_reset_request_sends_email_and_confirms(api_client, admin, mail
     assert "password" not in json.dumps(audit.detalle).lower()
 
 
+def test_client_can_reset_password_but_cannot_login(api_client, mailoutbox):
+    cliente = User.objects.create_user(
+        email="cliente.reset@example.com",
+        nombre="Cliente Reset",
+        tipo=User.TipoUsuario.CLIENTE,
+    )
+
+    requested = api_client.post(RESET_URL, {"email": cliente.email}, format="json")
+    assert requested.status_code == 202
+    assert len(mailoutbox) == 1
+
+    match = re.search(r"uid=([^&]+)&token=([^&\s]+)", mailoutbox[0].body)
+    assert match is not None
+    uid, token = match.groups()
+
+    confirm = api_client.post(
+        RESET_CONFIRM_URL,
+        {"uid": uid, "token": token, "password": NEW_PASSWORD},
+        format="json",
+    )
+
+    assert confirm.status_code == 200
+    cliente.refresh_from_db()
+    assert cliente.check_password(NEW_PASSWORD)
+
+    login = _login(api_client, email=cliente.email, password=NEW_PASSWORD)
+    assert login.status_code == 403
+    assert "administradores" in login.json()["detail"]
+
+
 def test_password_reset_request_does_not_reveal_unknown_email(api_client, mailoutbox):
     response = api_client.post(RESET_URL, {"email": "nadie@example.com"}, format="json")
 

@@ -106,8 +106,6 @@ class PasswordResetRequestView(APIView):
         user = User.objects.filter(
             email__iexact=email,
             is_active=True,
-            is_superuser=True,
-            tipo=User.TipoUsuario.ADMIN,
         ).first()
         if user is not None:
             try:
@@ -261,14 +259,6 @@ class UserViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="reset-password")
     def reset_password(self, request, pk=None):
         user = self.get_object()
-        if user.tipo != User.TipoUsuario.ADMIN:
-            raise ValidationError(
-                {
-                    "detail": [
-                        "Los clientes no inician sesión; no tienen contraseña que restablecer."
-                    ]
-                }
-            )
         if not user.is_active:
             raise ValidationError(
                 {

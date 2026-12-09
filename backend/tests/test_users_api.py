@@ -290,7 +290,7 @@ def test_password_reset_email_returns_404_for_unknown_user(auth_client, admin, m
     assert mailoutbox == []
 
 
-def test_client_password_reset_is_rejected(auth_client, admin, mailoutbox):
+def test_client_can_trigger_password_reset_email(auth_client, admin, mailoutbox):
     cliente = User.objects.create_user(
         email="cliente.reset@example.com",
         nombre="Cliente Reset",
@@ -299,8 +299,12 @@ def test_client_password_reset_is_rejected(auth_client, admin, mailoutbox):
 
     response = auth_client.post(f"{USERS_URL}{cliente.pk}/reset-password/")
 
-    assert response.status_code == 400
-    assert mailoutbox == []
+    assert response.status_code == 202
+    assert len(mailoutbox) == 1
+    assert mailoutbox[0].to == [cliente.email]
+    assert AuditLog.objects.filter(
+        accion="user.password_reset_requested", entidad_id=str(cliente.pk)
+    ).exists()
 
 
 def test_users_cannot_be_deleted(auth_client, admin, other_admin):

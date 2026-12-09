@@ -176,8 +176,6 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
             return User.objects.get(
                 pk=uid,
                 is_active=True,
-                is_superuser=True,
-                tipo=User.TipoUsuario.ADMIN,
             )
         except (TypeError, ValueError, OverflowError, User.DoesNotExist):
             return None

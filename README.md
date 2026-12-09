@@ -66,9 +66,9 @@ Vite sirve en `http://localhost:5173` y redirige `/api` al backend en el puerto
   distingue `admin` (accede al panel) de `cliente` (solo se gestiona) y se puede
   filtrar con `?tipo=admin|cliente`.
 - Solo los usuarios con `tipo=admin`, `is_superuser` e `is_active` pueden
-  iniciar sesión; los clientes no tienen contraseña utilizable.
-- `POST /api/v1/users/{id}/reset-password/` solo aplica a administradores
-  activos.
+  iniciar sesión en el panel. Los clientes se gestionan aquí pero no acceden.
+- `POST /api/v1/users/{id}/reset-password/` envía el enlace a cualquier usuario
+  activo, sea administrador o cliente.
 - `POST /api/v1/auth/password-reset/` solicita un enlace por email y
   `POST /api/v1/auth/password-reset/confirm/` lo confirma.
 - `POST /api/v1/users/{id}/reset-password/` envía el enlace a otro usuario.
