@@ -1,14 +1,9 @@
 import { Bus, RefreshCw } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { getHealth } from '@/lib/api'
 
 const dateFormatter = new Intl.DateTimeFormat('es-CU', {
@@ -25,25 +20,29 @@ export function HomePage() {
   })
 
   return (
-    <div className="min-h-svh bg-muted/30">
-      <header className="border-b bg-background">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-6 py-4">
-          <Bus className="size-6 text-primary" aria-hidden="true" />
-          <div>
-            <p className="text-sm font-semibold">Pedrocarr</p>
-            <p className="text-xs text-muted-foreground">Panel de administración</p>
-          </div>
-        </div>
+    <div className="space-y-6">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight">Panel de administración</h1>
+        <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+          Gestiona los usuarios del panel y, en los próximos hitos, el catálogo de rutas y las
+          reservas.
+        </p>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <h1 className="text-2xl font-semibold tracking-tight">Panel listo para empezar</h1>
-        <p className="mt-2 max-w-prose text-sm text-muted-foreground">
-          Scaffold de M0 con React, Vite, Tailwind y shadcn/ui. La autenticación y los
-          módulos del catálogo llegan en los próximos hitos.
-        </p>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Usuarios</CardTitle>
+            <CardDescription>Superadmins con acceso total al panel.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/usuarios">Gestionar usuarios</Link>
+            </Button>
+          </CardContent>
+        </Card>
 
-        <Card className="mt-8 max-w-xl">
+        <Card>
           <CardHeader>
             <CardTitle>Estado de la API</CardTitle>
             <CardDescription>Consulta al endpoint público /api/v1/health/.</CardDescription>
@@ -53,8 +52,7 @@ export function HomePage() {
 
             {health.isError && (
               <p className="text-destructive">
-                No se pudo contactar con la API. ¿Está corriendo el backend en el puerto
-                8000?
+                No se pudo contactar con la API. ¿Está corriendo el backend en el puerto 8000?
               </p>
             )}
 
@@ -84,7 +82,12 @@ export function HomePage() {
             </Button>
           </CardContent>
         </Card>
-      </main>
+      </div>
+
+      <p className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Bus className="size-4" aria-hidden="true" />
+        Pedrocarr · Panel interno
+      </p>
     </div>
   )
 }
