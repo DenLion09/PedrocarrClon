@@ -21,6 +21,26 @@ manda si hay conflicto con este archivo.
 - `frontend/` — app React + Vite (TypeScript).
 - `docs/SRS.md` — fuente de verdad de requisitos y alcance.
 
+## Git workflow (gitflow)
+
+Configurado con `git-flow` (AVH Edition). Regla base: **nunca commitear
+directamente en `main` ni en `develop`**.
+
+| Rama | Origen | Destino | Uso |
+|------|--------|---------|-----|
+| `main` | — | — | Solo releases estables; se etiqueta `vX.Y.Z`. |
+| `develop` | `main` | — | Integración continua; base de todo el trabajo. |
+| `feature/<slug>` | `develop` | `develop` | Nueva funcionalidad o hito (ej. `feature/m0-scaffold`). |
+| `release/<version>` | `develop` | `main` + `develop` | Estabilización previa a una release. |
+| `hotfix/<slug>` | `main` | `main` + `develop` | Corrección urgente en producción. |
+
+- Usa `git flow feature start <slug>` / `git flow feature finish <slug>` (y los
+  equivalentes de `release`/`hotfix`) en lugar de merges manuales.
+- `bugfix/*` y `support/*` están configurados pero **no se usan** por ahora.
+- Publica la rama al empezar: `git push -u origin feature/<slug>`.
+- Los mensajes de commit siguen Conventional Commits (`feat:`, `fix:`, `docs:`,
+  `chore:`, `test:`, `refactor:`), en español o inglés, imperativo y conciso.
+
 ## Toolchain
 
 - Usa `mise` para Node y Python (`mise install`). Versiones fijadas en `mise.toml`
