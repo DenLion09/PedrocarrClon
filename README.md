@@ -56,6 +56,22 @@ npm run dev
 Vite sirve en `http://localhost:5173` y redirige `/api` al backend en el puerto
 8000. Configura `VITE_API_URL` en `frontend/.env` si necesitas otro destino.
 
+## Autenticación y usuarios
+
+- `GET /api/v1/auth/csrf/` fija la cookie CSRF.
+- `POST /api/v1/auth/login/` y `POST /api/v1/auth/logout/` usan sesión.
+- `GET /api/v1/auth/me/` devuelve el superadmin autenticado.
+- `GET/POST /api/v1/users/` y `GET/PATCH /api/v1/users/{id}/` gestionan
+  superadmins (no hay borrado: se desactivan).
+- `POST /api/v1/auth/password-reset/` solicita un enlace por email y
+  `POST /api/v1/auth/password-reset/confirm/` lo confirma.
+- `POST /api/v1/users/{id}/reset-password/` envía el enlace a otro usuario.
+
+El correo usa la consola en desarrollo (`EMAIL_BACKEND` sin definir y
+`DJANGO_DEBUG=True`). Para SMTP configura `EMAIL_*`, `DEFAULT_FROM_EMAIL` y
+`FRONTEND_URL` en `backend/.env` (ver `.env.example`). Las acciones críticas
+quedan en `AuditLog` y son visibles en el admin de Django.
+
 ## Comandos de verificación
 
 | Dónde | Comando | Qué hace |
