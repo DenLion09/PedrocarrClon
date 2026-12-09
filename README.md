@@ -1,0 +1,84 @@
+# Pedrocarr — Panel de administración
+
+Panel interno (solo superadmins) para una agencia privada de ómnibus nacionales
+de Cuba. Gestiona usuarios, destinos, rutas, tarifas y reservas.
+
+- **Backend:** Django 5.2 + Django REST Framework, PostgreSQL.
+- **Frontend:** React 19 + Vite + TypeScript, Tailwind CSS 4 + shadcn/ui.
+- **Requisitos:** [`mise`](https://mise.jdx.dev/) (fija Node 26 y Python 3.12).
+- **Documentación de requisitos:** [`docs/SRS.md`](docs/SRS.md).
+
+## Estructura
+
+```
+backend/    Proyecto Django + API DRF (/api/v1/)
+frontend/   SPA React + Vite
+docs/       SRS y documentación
+```
+
+## Puesta en marcha
+
+```bash
+mise install
+```
+
+### Backend
+
+Requiere un PostgreSQL accesible. El valor por defecto es
+`postgres://postgres:postgres@localhost:5432/pedrocarr`.
+
+```bash
+cd backend
+cp .env.example .env        # ajusta DATABASE_URL y DJANGO_SECRET_KEY
+python -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py createsuperuser
+.venv/bin/python manage.py runserver
+```
+
+La API queda en `http://localhost:8000/api/v1/` y el admin de Django en
+`http://localhost:8000/admin/`. Endpoint de salud:
+`GET /api/v1/health/`.
+
+> Para pruebas locales rápidas sin PostgreSQL puedes usar
+> `DATABASE_URL=sqlite:///db.sqlite3`, pero el entorno real y la CI usan
+> PostgreSQL.
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite sirve en `http://localhost:5173` y redirige `/api` al backend en el puerto
+8000. Configura `VITE_API_URL` en `frontend/.env` si necesitas otro destino.
+
+## Comandos de verificación
+
+| Dónde | Comando | Qué hace |
+|-------|---------|----------|
+| `backend/` | `.venv/bin/ruff check .` | Lint |
+| `backend/` | `.venv/bin/ruff format --check .` | Formato |
+| `backend/` | `.venv/bin/python manage.py check` | Chequeos de Django |
+| `backend/` | `.venv/bin/pytest` | Tests (requiere `DATABASE_URL`) |
+| `frontend/` | `npm run lint` | ESLint |
+| `frontend/` | `npm run typecheck` | TypeScript |
+| `frontend/` | `npm test` | Vitest |
+| `frontend/` | `npm run build` | Build de producción |
+
+La CI de GitHub Actions (`.github/workflows/ci.yml`) ejecuta todo lo anterior
+sobre PostgreSQL 17.
+
+## Notas
+
+- Idioma de interfaz y mensajes: español (`es-CU`). Django no incluye locale
+  `es_CU`, por lo que el backend usa `es`; los formatos localizados se aplican en
+  el frontend.
+- Zona horaria: `America/Havana`, fechas tz-aware.
+- Importes como `Decimal` con moneda (CUP, USD, EUR); nunca `float`.
+- Rutas y destinos con reservas se desactivan, no se eliminan.
+- No hay destino de despliegue definido todavía; no se incluye Docker ni
+  infraestructura.

@@ -9,9 +9,10 @@ manda si hay conflicto con este archivo.
 
 ## Current state — read before assuming anything
 
-- El repo aún **no tiene código**: solo `mise.toml`, este archivo y `docs/SRS.md`.
-- No hay build, tests, linter ni CI. **No inventes comandos**: al scaffoldear,
-  crea los scripts reales y actualiza la sección *Verification*.
+- El scaffold de M0 ya existe: `backend/` (Django 5.2 + DRF, PostgreSQL) y
+  `frontend/` (React 19 + Vite + TypeScript, Tailwind 4 + shadcn/ui).
+- Ya hay build, tests, linter y CI básica (`.github/workflows/ci.yml`). Usa los
+  comandos reales de la sección *Verification*; no inventes otros.
 - **No hay destino de despliegue definido.** No añadas Docker, Terraform, CI de
   deploy ni configuración de infraestructura sin confirmarlo.
 
@@ -71,5 +72,32 @@ directamente en `main` ni en `develop`**.
 
 ## Verification
 
-> Pendiente: no existen scripts todavía. Documenta aquí los comandos reales
-> (migraciones, lint, typecheck, test, un solo test) en cuanto se cree el scaffold.
+Ejecuta los comandos desde el directorio indicado. El backend necesita
+`DATABASE_URL` apuntando a PostgreSQL (por defecto
+`postgres://postgres:postgres@localhost:5432/pedrocarr`).
+
+### Backend (`backend/`)
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+cp .env.example .env                       # ajusta DATABASE_URL
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py check
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+.venv/bin/pytest                           # todos los tests
+.venv/bin/pytest tests/test_health.py::test_health_endpoint_is_public  # uno solo
+```
+
+### Frontend (`frontend/`)
+
+```bash
+npm install        # o npm ci en CI
+npm run lint
+npm run typecheck
+npm test           # todos los tests
+npx vitest run src/components/ui/button.test.tsx  # un solo archivo
+npm run build
+```
+
+La CI (`.github/workflows/ci.yml`) ejecuta lint, migraciones, tests y build de
+ambas partes sobre PostgreSQL 17.
