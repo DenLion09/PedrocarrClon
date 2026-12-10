@@ -73,6 +73,19 @@ Vite sirve en `http://localhost:5173` y redirige `/api` al backend en el puerto
   `POST /api/v1/auth/password-reset/confirm/` lo confirma.
 - `POST /api/v1/users/{id}/reset-password/` envía el enlace a otro usuario.
 
+### Destinos
+
+- `GET/POST /api/v1/destinations/` y
+  `GET/PATCH/DELETE /api/v1/destinations/{id}/`.
+- Campos: `nombre` (único, sin distinguir mayúsculas), `provincia`, `pais`
+  (Cuba por defecto), `descripcion`, `imagen` e `is_active`.
+- `POST` y `PATCH` aceptan `multipart/form-data` para subir la imagen (JPG, PNG
+  o WebP de hasta 2 MB). En desarrollo las imágenes se sirven desde `/media/`.
+- Filtros: `?search=`, `?is_active=true|false`, `?provincia=`; el listado es
+  paginado y ordenable con `?ordering=`.
+- Si el destino tiene rutas o reservas asociadas no se elimina: se desactiva
+  con `is_active=false` (RN-05). La pantalla está en `/destinos` de la SPA.
+
 El correo usa la consola en desarrollo (`EMAIL_BACKEND` sin definir y
 `DJANGO_DEBUG=True`). Para SMTP configura `EMAIL_*`, `DEFAULT_FROM_EMAIL` y
 `FRONTEND_URL` en `backend/.env` (ver `.env.example`). Las acciones críticas
