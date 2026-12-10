@@ -41,7 +41,6 @@ export function DestinationFormDialog({
 
   const [nombre, setNombre] = useState(destination?.nombre ?? '')
   const [provincia, setProvincia] = useState(destination?.provincia ?? '')
-  const [pais, setPais] = useState(destination?.pais ?? 'Cuba')
   const [descripcion, setDescripcion] = useState(destination?.descripcion ?? '')
   const [isActive, setIsActive] = useState(destination?.is_active ?? true)
   const [imagen, setImagen] = useState<File | null>(null)
@@ -81,7 +80,6 @@ export function DestinationFormDialog({
     const payload: DestinationPayload = {
       nombre: nombre.trim(),
       provincia: provincia.trim(),
-      pais: pais.trim() || 'Cuba',
       descripcion,
       is_active: isActive,
     }
@@ -120,27 +118,15 @@ export function DestinationFormDialog({
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="destination-provincia">Provincia</Label>
-              <Input
-                id="destination-provincia"
-                required
-                maxLength={100}
-                value={provincia}
-                onChange={(event) => setProvincia(event.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="destination-pais">País</Label>
-              <Input
-                id="destination-pais"
-                maxLength={100}
-                value={pais}
-                onChange={(event) => setPais(event.target.value)}
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="destination-provincia">Provincia</Label>
+            <Input
+              id="destination-provincia"
+              required
+              maxLength={100}
+              value={provincia}
+              onChange={(event) => setProvincia(event.target.value)}
+            />
           </div>
 
           <div className="space-y-2">

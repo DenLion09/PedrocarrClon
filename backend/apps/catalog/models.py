@@ -10,7 +10,6 @@ class Destination(models.Model):
 
     nombre = models.CharField(_("nombre"), max_length=120)
     provincia = models.CharField(_("provincia"), max_length=100)
-    pais = models.CharField(_("país"), max_length=100, default="Cuba")
     descripcion = models.TextField(_("descripción"), blank=True)
     imagen = models.FileField(
         _("imagen"),

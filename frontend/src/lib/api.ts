@@ -201,7 +201,6 @@ export interface Destination {
   id: number
   nombre: string
   provincia: string
-  pais: string
   descripcion: string
   imagen: string | null
   is_active: boolean
@@ -212,7 +211,6 @@ export interface Destination {
 export interface DestinationPayload {
   nombre: string
   provincia: string
-  pais?: string
   descripcion?: string
   imagen?: File | null
   is_active?: boolean
@@ -229,7 +227,6 @@ function toDestinationFormData(payload: Partial<DestinationPayload>): FormData {
   const form = new FormData()
   if (payload.nombre !== undefined) form.set('nombre', payload.nombre)
   if (payload.provincia !== undefined) form.set('provincia', payload.provincia)
-  if (payload.pais !== undefined) form.set('pais', payload.pais)
   if (payload.descripcion !== undefined) form.set('descripcion', payload.descripcion)
   if (payload.is_active !== undefined) form.set('is_active', String(payload.is_active))
   if (payload.imagen) form.set('imagen', payload.imagen)

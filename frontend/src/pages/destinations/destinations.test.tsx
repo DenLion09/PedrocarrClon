@@ -31,7 +31,6 @@ function buildDestination(overrides: Partial<Destination> = {}): Destination {
     id: 1,
     nombre: 'La Habana',
     provincia: 'Mayabeque',
-    pais: 'Cuba',
     descripcion: 'Capital',
     imagen: null,
     is_active: true,
@@ -95,7 +94,6 @@ describe('DestinationsPage', () => {
       expect(createDestinationMock).toHaveBeenCalledWith({
         nombre: 'Trinidad',
         provincia: 'Sancti Spíritus',
-        pais: 'Cuba',
         descripcion: 'Ciudad colonial',
         is_active: true,
       })

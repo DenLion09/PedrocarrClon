@@ -69,7 +69,7 @@ def test_list_supports_search_and_filters(auth_client, admin):
     assert [item["nombre"] for item in by_province.json()["results"]] == ["Varadero"]
 
 
-def test_create_destination_defaults_country_and_logs_audit(auth_client, admin):
+def test_create_destination_normalizes_name_and_logs_audit(auth_client, admin):
     response = auth_client.post(
         DESTINATIONS_URL,
         {
@@ -83,7 +83,7 @@ def test_create_destination_defaults_country_and_logs_audit(auth_client, admin):
     assert response.status_code == 201
     body = response.json()
     assert body["nombre"] == "Trinidad"
-    assert body["pais"] == "Cuba"
+    assert "pais" not in body
     assert body["is_active"] is True
 
     destination = Destination.objects.get(nombre="Trinidad")

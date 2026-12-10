@@ -198,7 +198,6 @@ export function DestinationsPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Destino</TableHead>
-              <TableHead>País</TableHead>
               <TableHead>Estado</TableHead>
               <TableHead>Actualizado</TableHead>
               <TableHead className="text-right">Acciones</TableHead>
@@ -207,7 +206,7 @@ export function DestinationsPage() {
           <TableBody>
             {destinationsQuery.isPending && (
               <TableRow>
-                <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+                <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
                   Cargando destinos…
                 </TableCell>
               </TableRow>
@@ -215,7 +214,7 @@ export function DestinationsPage() {
 
             {!destinationsQuery.isPending && destinations.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+                <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
                   No hay destinos que coincidan con el filtro.
                 </TableCell>
               </TableRow>
@@ -244,7 +243,6 @@ export function DestinationsPage() {
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-muted-foreground">{destination.pais}</TableCell>
                 <TableCell>
                   <Badge variant={destination.is_active ? 'success' : 'secondary'}>
                     {destination.is_active ? 'Activo' : 'Inactivo'}

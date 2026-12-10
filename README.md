@@ -77,8 +77,8 @@ Vite sirve en `http://localhost:5173` y redirige `/api` al backend en el puerto
 
 - `GET/POST /api/v1/destinations/` y
   `GET/PATCH/DELETE /api/v1/destinations/{id}/`.
-- Campos: `nombre` (único, sin distinguir mayúsculas), `provincia`, `pais`
-  (Cuba por defecto), `descripcion`, `imagen` e `is_active`.
+- Campos: `nombre` (único, sin distinguir mayúsculas), `provincia`,
+  `descripcion`, `imagen` e `is_active`.
 - `POST` y `PATCH` aceptan `multipart/form-data` para subir la imagen (JPG, PNG
   o WebP de hasta 2 MB). En desarrollo las imágenes se sirven desde `/media/`.
 - Filtros: `?search=`, `?is_active=true|false`, `?provincia=`; el listado es

@@ -23,8 +23,8 @@ class DestinationViewSet(viewsets.ModelViewSet):
     queryset = Destination.objects.all()
     serializer_class = DestinationSerializer
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
-    search_fields = ["nombre", "provincia", "pais"]
-    ordering_fields = ["nombre", "provincia", "pais", "is_active", "created_at"]
+    search_fields = ["nombre", "provincia"]
+    ordering_fields = ["nombre", "provincia", "is_active", "created_at"]
     ordering = ["nombre"]
 
     def get_queryset(self):
@@ -50,7 +50,6 @@ class DestinationViewSet(viewsets.ModelViewSet):
             detalle={
                 "nombre": destination.nombre,
                 "provincia": destination.provincia,
-                "pais": destination.pais,
                 "is_active": destination.is_active,
             },
         )

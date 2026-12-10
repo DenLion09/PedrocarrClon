@@ -21,7 +21,6 @@ class DestinationSerializer(serializers.ModelSerializer):
             "id",
             "nombre",
             "provincia",
-            "pais",
             "descripcion",
             "imagen",
             "is_active",
@@ -47,10 +46,6 @@ class DestinationSerializer(serializers.ModelSerializer):
         if not value:
             raise serializers.ValidationError("La provincia es obligatoria.")
         return value
-
-    def validate_pais(self, value: str) -> str:
-        value = " ".join(value.split())
-        return value or "Cuba"
 
     def validate_descripcion(self, value: str) -> str:
         return value.strip()
