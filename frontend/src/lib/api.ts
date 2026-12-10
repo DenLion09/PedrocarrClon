@@ -49,7 +49,8 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const method = (init.method ?? 'GET').toUpperCase()
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
-  if (init.body && !headers.has('Content-Type')) {
+  const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData
+  if (init.body && !isFormData && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
 
@@ -192,4 +193,78 @@ export function requestUserPasswordReset(id: number) {
   return apiFetch<{ detail: string }>(`/users/${id}/reset-password/`, {
     method: 'POST',
   })
+}
+
+// --- Destinos ----------------------------------------------------------------
+
+export interface Destination {
+  id: number
+  nombre: string
+  provincia: string
+  pais: string
+  descripcion: string
+  imagen: string | null
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface DestinationPayload {
+  nombre: string
+  provincia: string
+  pais?: string
+  descripcion?: string
+  imagen?: File | null
+  is_active?: boolean
+}
+
+export interface ListDestinationsParams {
+  page?: number
+  search?: string
+  isActive?: boolean
+  provincia?: string
+}
+
+function toDestinationFormData(payload: Partial<DestinationPayload>): FormData {
+  const form = new FormData()
+  if (payload.nombre !== undefined) form.set('nombre', payload.nombre)
+  if (payload.provincia !== undefined) form.set('provincia', payload.provincia)
+  if (payload.pais !== undefined) form.set('pais', payload.pais)
+  if (payload.descripcion !== undefined) form.set('descripcion', payload.descripcion)
+  if (payload.is_active !== undefined) form.set('is_active', String(payload.is_active))
+  if (payload.imagen) form.set('imagen', payload.imagen)
+  return form
+}
+
+export function listDestinations({
+  page = 1,
+  search,
+  isActive,
+  provincia,
+}: ListDestinationsParams = {}) {
+  const params = new URLSearchParams()
+  params.set('page', String(page))
+  if (search) params.set('search', search)
+  if (isActive !== undefined) params.set('is_active', isActive ? 'true' : 'false')
+  if (provincia) params.set('provincia', provincia)
+
+  return apiFetch<Paginated<Destination>>(`/destinations/?${params.toString()}`)
+}
+
+export function createDestination(payload: DestinationPayload) {
+  return apiFetch<Destination>('/destinations/', {
+    method: 'POST',
+    body: toDestinationFormData(payload),
+  })
+}
+
+export function updateDestination(id: number, payload: Partial<DestinationPayload>) {
+  return apiFetch<Destination>(`/destinations/${id}/`, {
+    method: 'PATCH',
+    body: toDestinationFormData(payload),
+  })
+}
+
+export function deleteDestination(id: number) {
+  return apiFetch<void>(`/destinations/${id}/`, { method: 'DELETE' })
 }

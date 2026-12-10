@@ -24,20 +24,32 @@ export function HomePage() {
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Panel de administración</h1>
         <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-          Gestiona los usuarios del panel y, en los próximos hitos, el catálogo de rutas y las
-          reservas.
+          Gestiona los usuarios y el catálogo de destinos; en los próximos hitos se sumarán las
+          rutas, las tarifas y las reservas.
         </p>
       </header>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle>Usuarios</CardTitle>
-            <CardDescription>Superadmins con acceso total al panel.</CardDescription>
+            <CardDescription>Administradores y clientes del panel.</CardDescription>
           </CardHeader>
           <CardContent>
             <Button asChild variant="outline" size="sm">
               <Link to="/usuarios">Gestionar usuarios</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Destinos</CardTitle>
+            <CardDescription>Ciudades y lugares del catálogo.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/destinos">Gestionar destinos</Link>
             </Button>
           </CardContent>
         </Card>
