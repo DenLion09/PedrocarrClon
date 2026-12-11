@@ -35,10 +35,18 @@ directamente en `main` ni en `develop`**.
 | `release/<version>` | `develop` | `main` + `develop` | Estabilización previa a una release. |
 | `hotfix/<slug>` | `main` | `main` + `develop` | Corrección urgente en producción. |
 
-- Usa `git flow feature start <slug>` / `git flow feature finish <slug>` (y los
-  equivalentes de `release`/`hotfix`) en lugar de merges manuales.
+- **Cierre de feature: siempre vía Pull Request**, nunca con merge local.
+  1. `git flow feature start <slug>` y `git push -u origin feature/<slug>`.
+  2. Commits + `git push` en la rama.
+  3. `gh pr create --base develop --fill`; si hay issue, añade `Closes #<n>` en
+     el cuerpo para que quede enlazado.
+  4. Mergea en GitHub (merge commit, sin squash, para preservar el historial
+     gitflow) una vez pasen lint/tests/CI.
+  5. `git checkout develop && git pull --ff-only`, luego
+     `git flow feature delete <slug>` y `git push origin --delete feature/<slug>`.
+- Los merges `release/*` y `hotfix/*` también se abren como PR hacia `main`
+  (y luego hacia `develop`).
 - `bugfix/*` y `support/*` están configurados pero **no se usan** por ahora.
-- Publica la rama al empezar: `git push -u origin feature/<slug>`.
 - Los mensajes de commit siguen Conventional Commits (`feat:`, `fix:`, `docs:`,
   `chore:`, `test:`, `refactor:`), en español o inglés, imperativo y conciso.
 
