@@ -369,7 +369,7 @@ export async function listAllDestinations(): Promise<Destination[]> {
 // --- Tarifas -----------------------------------------------------------------
 
 export type Currency = 'CUP' | 'USD' | 'EUR'
-export type PassengerType = 'adulto' | 'nino'
+export type PassengerType = 'adulto' | 'nino' | 'carga_sin_acompanante'
 
 export interface Rate {
   id: number
@@ -445,6 +445,7 @@ export interface QuotePayload {
   moneda: Currency
   adultos: number
   ninos: number
+  bultos: number
   moneda_equivalente?: Currency | null
 }
 

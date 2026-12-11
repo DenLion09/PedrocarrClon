@@ -165,7 +165,7 @@ export function RateFormDialog({ open, onOpenChange, rate, onSaved }: RateFormDi
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="rate-tipo">Tipo de pasajero</Label>
+              <Label htmlFor="rate-tipo">Tipo de tarifa</Label>
               <Select
                 id="rate-tipo"
                 value={tipoPasajero}
@@ -173,12 +173,13 @@ export function RateFormDialog({ open, onOpenChange, rate, onSaved }: RateFormDi
               >
                 <option value="adulto">Adulto</option>
                 <option value="nino">Niño</option>
+                <option value="carga_sin_acompanante">Carga sin acompañante</option>
               </Select>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="rate-precio">Precio por pasajero</Label>
+            <Label htmlFor="rate-precio">Precio unitario</Label>
             <Input
               id="rate-precio"
               type="number"

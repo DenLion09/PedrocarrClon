@@ -112,7 +112,7 @@ describe('RatesPage', () => {
 
     await screen.findByRole('option', { name: /La Habana → Varadero/ })
     await user.selectOptions(screen.getByLabelText('Ruta'), '1')
-    await user.type(screen.getByLabelText('Precio por pasajero'), '1500')
+    await user.type(screen.getByLabelText('Precio unitario'), '1500')
     await user.click(screen.getByRole('button', { name: 'Guardar' }))
 
     await waitFor(() => {
@@ -158,11 +158,13 @@ describe('RatesPage', () => {
     await user.selectOptions(screen.getByLabelText('Ruta'), '1')
     await user.clear(screen.getByLabelText('Adultos'))
     await user.type(screen.getByLabelText('Adultos'), '2')
+    await user.clear(screen.getByLabelText('Bultos de carga'))
+    await user.type(screen.getByLabelText('Bultos de carga'), '1')
     await user.click(screen.getByRole('button', { name: 'Calcular' }))
 
     await waitFor(() => {
       expect(quoteRateMock).toHaveBeenCalledWith(
-        expect.objectContaining({ ruta: 1, adultos: 2, ninos: 0, moneda: 'CUP' }),
+        expect.objectContaining({ ruta: 1, adultos: 2, ninos: 0, bultos: 1, moneda: 'CUP' }),
         expect.anything(),
       )
     })

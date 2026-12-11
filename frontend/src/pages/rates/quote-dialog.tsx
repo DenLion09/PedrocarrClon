@@ -14,8 +14,14 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
-import { ApiError, listAllRoutes, quoteRate, type Currency, type Quote } from '@/lib/api'
+import { ApiError, listAllRoutes, quoteRate, type Currency, type PassengerType, type Quote } from '@/lib/api'
 import { formatDateOnly, formatMoney } from '@/lib/format'
+
+const typeLabels: Record<PassengerType, string> = {
+  adulto: 'Adultos',
+  nino: 'Niños',
+  carga_sin_acompanante: 'Carga sin acompañante',
+}
 
 interface QuoteDialogProps {
   open: boolean
@@ -35,6 +41,7 @@ export function QuoteDialog({ open, onOpenChange }: QuoteDialogProps) {
   const [monedaEquivalente, setMonedaEquivalente] = useState<'' | Currency>('')
   const [adultos, setAdultos] = useState('1')
   const [ninos, setNinos] = useState('0')
+  const [bultos, setBultos] = useState('0')
   const [error, setError] = useState<string | null>(null)
   const [quote, setQuote] = useState<Quote | null>(null)
 
@@ -62,8 +69,9 @@ export function QuoteDialog({ open, onOpenChange }: QuoteDialogProps) {
     }
     const adultosNum = Number(adultos)
     const ninosNum = Number(ninos)
-    if (adultosNum + ninosNum <= 0) {
-      setError('Debe indicar al menos un pasajero.')
+    const bultosNum = Number(bultos)
+    if (adultosNum + ninosNum + bultosNum <= 0) {
+      setError('Debe indicar al menos un pasajero o bulto de carga.')
       return
     }
 
@@ -74,6 +82,7 @@ export function QuoteDialog({ open, onOpenChange }: QuoteDialogProps) {
         moneda,
         adultos: adultosNum,
         ninos: ninosNum,
+        bultos: bultosNum,
         moneda_equivalente: monedaEquivalente || null,
       })
       .catch(() => undefined)
@@ -87,8 +96,8 @@ export function QuoteDialog({ open, onOpenChange }: QuoteDialogProps) {
         <DialogHeader>
           <DialogTitle>Calcular total de reserva</DialogTitle>
           <DialogDescription>
-            Usa la tarifa vigente para la fecha de viaje y convierte el total a otra moneda si
-            lo necesitas.
+            Usa la tarifa vigente para la fecha de viaje, incluida la carga sin acompañante
+            (precio × bultos), y convierte el total a otra moneda si lo necesitas.
           </DialogDescription>
         </DialogHeader>
 
@@ -143,7 +152,7 @@ export function QuoteDialog({ open, onOpenChange }: QuoteDialogProps) {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="quote-adultos">Adultos</Label>
               <Input
@@ -165,6 +174,18 @@ export function QuoteDialog({ open, onOpenChange }: QuoteDialogProps) {
                 step={1}
                 value={ninos}
                 onChange={(event) => setNinos(event.target.value)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="quote-bultos">Bultos de carga</Label>
+              <Input
+                id="quote-bultos"
+                type="number"
+                min={0}
+                step={1}
+                value={bultos}
+                onChange={(event) => setBultos(event.target.value)}
               />
             </div>
           </div>
@@ -193,7 +214,8 @@ export function QuoteDialog({ open, onOpenChange }: QuoteDialogProps) {
             <ul className="space-y-1 text-muted-foreground">
               {quote.lineas.map((line) => (
                 <li key={line.tipo_pasajero}>
-                  {line.cantidad} × {formatMoney(line.precio_unitario, quote.moneda)} ={' '}
+                  {typeLabels[line.tipo_pasajero]}: {line.cantidad} ×{' '}
+                  {formatMoney(line.precio_unitario, quote.moneda)} ={' '}
                   {formatMoney(line.subtotal, quote.moneda)}
                 </li>
               ))}

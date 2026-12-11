@@ -207,7 +207,7 @@ export function RatesPage() {
         </Select>
 
         <Select
-          aria-label="Filtrar por tipo de pasajero"
+          aria-label="Filtrar por tipo de tarifa"
           className="w-auto"
           value={tipoPasajero}
           onChange={(event) => {
@@ -215,9 +215,10 @@ export function RatesPage() {
             setPage(1)
           }}
         >
-          <option value="all">Todos los pasajeros</option>
+          <option value="all">Todos los tipos</option>
           <option value="adulto">Adultos</option>
           <option value="nino">Niños</option>
+          <option value="carga_sin_acompanante">Carga sin acompañante</option>
         </Select>
 
         <Select
