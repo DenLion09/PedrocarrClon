@@ -265,3 +265,257 @@ export function updateDestination(id: number, payload: Partial<DestinationPayloa
 export function deleteDestination(id: number) {
   return apiFetch<void>(`/destinations/${id}/`, { method: 'DELETE' })
 }
+
+// --- Rutas -------------------------------------------------------------------
+
+export type TransportType = 'omnibus' | 'minibus' | 'auto'
+
+export interface DestinationSummary {
+  id: number
+  nombre: string
+  provincia: string
+}
+
+export interface RouteSummary {
+  id: number
+  origen: DestinationSummary
+  destino: DestinationSummary
+  tipo_transporte: TransportType
+  tipo_transporte_display: string
+}
+
+export interface Route {
+  id: number
+  origen: number
+  destino: number
+  origen_detalle: DestinationSummary
+  destino_detalle: DestinationSummary
+  tipo_transporte: TransportType
+  tipo_transporte_display: string
+  duracion_min: number
+  distancia_km: string
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface RoutePayload {
+  origen: number
+  destino: number
+  tipo_transporte?: TransportType
+  duracion_min: number
+  distancia_km: string
+  is_active?: boolean
+}
+
+export interface ListRoutesParams {
+  page?: number
+  search?: string
+  isActive?: boolean
+  origen?: number
+  destino?: number
+  tipoTransporte?: TransportType
+}
+
+export function listRoutes({
+  page = 1,
+  search,
+  isActive,
+  origen,
+  destino,
+  tipoTransporte,
+}: ListRoutesParams = {}) {
+  const params = new URLSearchParams()
+  params.set('page', String(page))
+  if (search) params.set('search', search)
+  if (isActive !== undefined) params.set('is_active', isActive ? 'true' : 'false')
+  if (origen) params.set('origen', String(origen))
+  if (destino) params.set('destino', String(destino))
+  if (tipoTransporte) params.set('tipo_transporte', tipoTransporte)
+
+  return apiFetch<Paginated<Route>>(`/routes/?${params.toString()}`)
+}
+
+export async function listAllRoutes(): Promise<Route[]> {
+  const routes: Route[] = []
+  for (let page = 1; ; page += 1) {
+    const data = await listRoutes({ page })
+    routes.push(...data.results)
+    if (!data.next) return routes
+  }
+}
+
+export function createRoute(payload: RoutePayload) {
+  return apiFetch<Route>('/routes/', { method: 'POST', body: JSON.stringify(payload) })
+}
+
+export function updateRoute(id: number, payload: Partial<RoutePayload>) {
+  return apiFetch<Route>(`/routes/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) })
+}
+
+export function deleteRoute(id: number) {
+  return apiFetch<void>(`/routes/${id}/`, { method: 'DELETE' })
+}
+
+export async function listAllDestinations(): Promise<Destination[]> {
+  const destinations: Destination[] = []
+  for (let page = 1; ; page += 1) {
+    const data = await listDestinations({ page })
+    destinations.push(...data.results)
+    if (!data.next) return destinations
+  }
+}
+
+// --- Tarifas -----------------------------------------------------------------
+
+export type Currency = 'CUP' | 'USD' | 'EUR'
+export type PassengerType = 'adulto' | 'nino' | 'carga_sin_acompanante'
+
+export interface Rate {
+  id: number
+  ruta: number
+  ruta_detalle: RouteSummary
+  moneda: Currency
+  tipo_pasajero: PassengerType
+  tipo_pasajero_display: string
+  precio: string
+  vigente_desde: string
+  vigente_hasta: string | null
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface RatePayload {
+  ruta: number
+  moneda: Currency
+  tipo_pasajero: PassengerType
+  precio: string
+  vigente_desde: string
+  vigente_hasta?: string | null
+  is_active?: boolean
+}
+
+export interface ListRatesParams {
+  page?: number
+  search?: string
+  isActive?: boolean
+  ruta?: number
+  moneda?: Currency
+  tipoPasajero?: PassengerType
+  vigente?: string
+}
+
+export function listRates({
+  page = 1,
+  search,
+  isActive,
+  ruta,
+  moneda,
+  tipoPasajero,
+  vigente,
+}: ListRatesParams = {}) {
+  const params = new URLSearchParams()
+  params.set('page', String(page))
+  if (search) params.set('search', search)
+  if (isActive !== undefined) params.set('is_active', isActive ? 'true' : 'false')
+  if (ruta) params.set('ruta', String(ruta))
+  if (moneda) params.set('moneda', moneda)
+  if (tipoPasajero) params.set('tipo_pasajero', tipoPasajero)
+  if (vigente) params.set('vigente', vigente)
+
+  return apiFetch<Paginated<Rate>>(`/rates/?${params.toString()}`)
+}
+
+export function createRate(payload: RatePayload) {
+  return apiFetch<Rate>('/rates/', { method: 'POST', body: JSON.stringify(payload) })
+}
+
+export function updateRate(id: number, payload: Partial<RatePayload>) {
+  return apiFetch<Rate>(`/rates/${id}/`, { method: 'PATCH', body: JSON.stringify(payload) })
+}
+
+export function deleteRate(id: number) {
+  return apiFetch<void>(`/rates/${id}/`, { method: 'DELETE' })
+}
+
+export interface QuotePayload {
+  ruta: number
+  fecha_viaje: string
+  moneda: Currency
+  adultos: number
+  ninos: number
+  bultos: number
+  moneda_equivalente?: Currency | null
+}
+
+export interface QuoteLine {
+  tipo_pasajero: PassengerType
+  cantidad: number
+  precio_unitario: string
+  subtotal: string
+  tarifa_id: number
+}
+
+export interface Quote {
+  ruta: number
+  fecha_viaje: string
+  moneda: Currency
+  lineas: QuoteLine[]
+  total: string
+  equivalente: { moneda: Currency; tasa: string; total: string } | null
+}
+
+export function quoteRate(payload: QuotePayload) {
+  return apiFetch<Quote>('/rates/quote/', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+// --- Tasas de cambio ---------------------------------------------------------
+
+export interface ExchangeRate {
+  id: number
+  moneda_origen: Currency
+  moneda_destino: Currency
+  tasa: string
+  fecha: string
+  created_at: string
+}
+
+export interface ExchangeRatePayload {
+  moneda_origen: Currency
+  moneda_destino: Currency
+  tasa: string
+  fecha: string
+}
+
+export interface ListExchangeRatesParams {
+  page?: number
+  monedaOrigen?: Currency
+  monedaDestino?: Currency
+  fecha?: string
+}
+
+export function listExchangeRates({
+  page = 1,
+  monedaOrigen,
+  monedaDestino,
+  fecha,
+}: ListExchangeRatesParams = {}) {
+  const params = new URLSearchParams()
+  params.set('page', String(page))
+  if (monedaOrigen) params.set('moneda_origen', monedaOrigen)
+  if (monedaDestino) params.set('moneda_destino', monedaDestino)
+  if (fecha) params.set('fecha', fecha)
+
+  return apiFetch<Paginated<ExchangeRate>>(`/exchange-rates/?${params.toString()}`)
+}
+
+export function createExchangeRate(payload: ExchangeRatePayload) {
+  return apiFetch<ExchangeRate>('/exchange-rates/', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}

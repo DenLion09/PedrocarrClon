@@ -24,8 +24,8 @@ export function HomePage() {
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Panel de administración</h1>
         <p className="mt-1 max-w-prose text-sm text-muted-foreground">
-          Gestiona los usuarios y el catálogo de destinos; en los próximos hitos se sumarán las
-          rutas, las tarifas y las reservas.
+          Gestiona los usuarios y el catálogo de destinos, rutas, tarifas y tasas de cambio; en
+          los próximos hitos se sumarán las reservas.
         </p>
       </header>
 
@@ -50,6 +50,42 @@ export function HomePage() {
           <CardContent>
             <Button asChild variant="outline" size="sm">
               <Link to="/destinos">Gestionar destinos</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Rutas</CardTitle>
+            <CardDescription>Trayectos entre destinos y su transporte.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/rutas">Gestionar rutas</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Tarifas</CardTitle>
+            <CardDescription>Precios por ruta, pasajero y moneda.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/tarifas">Gestionar tarifas</Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Tasas de cambio</CardTitle>
+            <CardDescription>Conversión configurable entre CUP, USD y EUR.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/tasas-de-cambio">Gestionar tasas</Link>
             </Button>
           </CardContent>
         </Card>
