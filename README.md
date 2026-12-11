@@ -102,8 +102,8 @@ Vite sirve en `http://localhost:5173` y redirige `/api` al backend en el puerto
 
 - `GET/POST /api/v1/rates/` y `GET/PATCH/DELETE /api/v1/rates/{id}/`.
 - Campos: `ruta` (ID), `moneda` (`CUP`, `USD`, `EUR`), `tipo_pasajero`
-  (`adulto`, `nino`), `precio`, `vigente_desde`, `vigente_hasta` (opcional) e
-  `is_active`.
+  (`adulto`, `nino`, `carga_sin_acompanante`), `precio`, `vigente_desde`,
+  `vigente_hasta` (opcional) e `is_active`.
 - Se impide el solapamiento de vigencias activas para la misma ruta, tipo de
   pasajero y moneda (RF-TAR-05).
 - Filtros: `?search=`, `?is_active=`, `?ruta=`, `?moneda=`,
@@ -119,12 +119,15 @@ Vite sirve en `http://localhost:5173` y redirige `/api` al backend en el puerto
     "moneda": "CUP",
     "adultos": 2,
     "ninos": 1,
+    "bultos": 2,
     "moneda_equivalente": "USD"
   }
   ```
 
-  Devuelve las líneas por tipo de pasajero, el `total` y, si se pide, el
-  `equivalente` convertido con la tasa vigente a la fecha de viaje (RF-TAR-04).
+  Devuelve las líneas por tipo de tarifa —incluida la carga sin acompañante,
+  donde el precio unitario se multiplica por los `bultos`—, el `total` y, si
+  se pide, el `equivalente` convertido con la tasa vigente a la fecha de viaje
+  (RF-TAR-04).
 
 ### Tasas de cambio
 
