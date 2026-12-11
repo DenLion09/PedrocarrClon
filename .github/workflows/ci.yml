@@ -44,7 +44,7 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v3
+      - uses: jdx/mise-action@v5
       - name: Instalar dependencias
         run: |
           python -m venv .venv
@@ -81,7 +81,7 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v3
+      - uses: jdx/mise-action@v5
       - name: Instalar dependencias
         run: npm ci
       - name: Lint
