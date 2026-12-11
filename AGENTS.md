@@ -9,9 +9,10 @@ manda si hay conflicto con este archivo.
 
 ## Current state — read before assuming anything
 
-- El repo aún **no tiene código**: solo `mise.toml`, este archivo y `docs/SRS.md`.
-- No hay build, tests, linter ni CI. **No inventes comandos**: al scaffoldear,
-  crea los scripts reales y actualiza la sección *Verification*.
+- El scaffold de M0 ya existe: `backend/` (Django 5.2 + DRF, PostgreSQL) y
+  `frontend/` (React 19 + Vite + TypeScript, Tailwind 4 + shadcn/ui).
+- Ya hay build, tests, linter y CI básica (`.github/workflows/ci.yml`). Usa los
+  comandos reales de la sección *Verification*; no inventes otros.
 - **No hay destino de despliegue definido.** No añadas Docker, Terraform, CI de
   deploy ni configuración de infraestructura sin confirmarlo.
 
@@ -20,6 +21,34 @@ manda si hay conflicto con este archivo.
 - `backend/` — proyecto Django + DRF, PostgreSQL.
 - `frontend/` — app React + Vite (TypeScript).
 - `docs/SRS.md` — fuente de verdad de requisitos y alcance.
+
+## Git workflow (gitflow)
+
+Configurado con `git-flow` (AVH Edition). Regla base: **nunca commitear
+directamente en `main` ni en `develop`**.
+
+| Rama | Origen | Destino | Uso |
+|------|--------|---------|-----|
+| `main` | — | — | Solo releases estables; se etiqueta `vX.Y.Z`. |
+| `develop` | `main` | — | Integración continua; base de todo el trabajo. |
+| `feature/<slug>` | `develop` | `develop` | Nueva funcionalidad o hito (ej. `feature/m0-scaffold`). |
+| `release/<version>` | `develop` | `main` + `develop` | Estabilización previa a una release. |
+| `hotfix/<slug>` | `main` | `main` + `develop` | Corrección urgente en producción. |
+
+- **Cierre de feature: siempre vía Pull Request**, nunca con merge local.
+  1. `git flow feature start <slug>` y `git push -u origin feature/<slug>`.
+  2. Commits + `git push` en la rama.
+  3. `gh pr create --base develop --fill`; si hay issue, añade `Closes #<n>` en
+     el cuerpo para que quede enlazado.
+  4. Mergea en GitHub (merge commit, sin squash, para preservar el historial
+     gitflow) una vez pasen lint/tests/CI.
+  5. `git checkout develop && git pull --ff-only`, luego
+     `git flow feature delete <slug>` y `git push origin --delete feature/<slug>`.
+- Los merges `release/*` y `hotfix/*` también se abren como PR hacia `main`
+  (y luego hacia `develop`).
+- `bugfix/*` y `support/*` están configurados pero **no se usan** por ahora.
+- Los mensajes de commit siguen Conventional Commits (`feat:`, `fix:`, `docs:`,
+  `chore:`, `test:`, `refactor:`), en español o inglés, imperativo y conciso.
 
 ## Toolchain
 
@@ -51,5 +80,32 @@ manda si hay conflicto con este archivo.
 
 ## Verification
 
-> Pendiente: no existen scripts todavía. Documenta aquí los comandos reales
-> (migraciones, lint, typecheck, test, un solo test) en cuanto se cree el scaffold.
+Ejecuta los comandos desde el directorio indicado. El backend necesita
+`DATABASE_URL` apuntando a PostgreSQL (por defecto
+`postgres://postgres:postgres@localhost:5432/pedrocarr`).
+
+### Backend (`backend/`)
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+cp .env.example .env                       # ajusta DATABASE_URL
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py check
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+.venv/bin/pytest                           # todos los tests
+.venv/bin/pytest tests/test_health.py::test_health_endpoint_is_public  # uno solo
+```
+
+### Frontend (`frontend/`)
+
+```bash
+npm install        # o npm ci en CI
+npm run lint
+npm run typecheck
+npm test           # todos los tests
+npx vitest run src/components/ui/button.test.tsx  # un solo archivo
+npm run build
+```
+
+La CI (`.github/workflows/ci.yml`) ejecuta lint, migraciones, tests y build de
+ambas partes sobre PostgreSQL 17.

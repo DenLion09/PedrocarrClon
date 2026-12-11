@@ -69,7 +69,7 @@ Prioridad: **M** = must, **S** = should, **C** = could.
 
 | ID | Requisito | Prio |
 |----|-----------|------|
-| RF-DES-01 | CRUD de destinos: nombre, provincia, país (Cuba por defecto), descripción, imagen, estado (activo o inactivo). | M |
+| RF-DES-01 | CRUD de destinos: nombre, provincia, descripción, imagen, estado (activo o inactivo). | M |
 | RF-DES-03 | Los destinos deben ser únicos (nombre único). | M |
 
 ### 4.3 Rutas (`RF-RUT`)
@@ -85,8 +85,8 @@ Prioridad: **M** = must, **S** = should, **C** = could.
 
 | ID | Requisito | Prio |
 |----|-----------|------|
-| RF-TAR-01 | CRUD de tarifas por ruta: precio, moneda (CUP/USD/EUR), tipo de pasajero, vigencia desde/hasta, activo. | M |
-| RF-TAR-02 | Calcular el total de una reserva según tarifa vigente y número/tipo de pasajeros. | M |
+| RF-TAR-01 | CRUD de tarifas por ruta: precio, moneda (CUP/USD/EUR), tipo de tarifa (adulto, niño o carga sin acompañante), vigencia desde/hasta, activo. | M |
+| RF-TAR-02 | Calcular el total de una reserva según tarifa vigente y número/tipo de pasajeros y bultos de carga. | M |
 | RF-TAR-03 | Gestionar tasas de cambio configurables CUP↔USD↔EUR (con fecha); nunca hardcodear. | M |
 | RF-TAR-04 | Mostrar importes en la moneda de la tarifa y su equivalente convertido. | S |
 | RF-TAR-05 | Impedir solapamiento de vigencias para la misma ruta + tipo de pasajero + moneda. | S |
@@ -130,7 +130,7 @@ Prioridad: **M** = must, **S** = should, **C** = could.
 - RN-04: Una reserva usa la tarifa vigente para la fecha de viaje; si no existe, no se puede confirmar.
 - RN-05: Las rutas y destinos se desactivan, no se eliminan si tienen reservas.
 - RN-06: Toda fecha/hora se almacena y expone en `America/Havana`.
-- RN-07: El total de una reserva = Σ (precio de tarifa × pasajeros del tipo correspondiente).
+- RN-07: El total de una reserva = Σ (precio de tarifa × pasajeros del tipo correspondiente) + (precio de tarifa de carga × bultos sin acompañante).
 - RN-08: No se puede cancelar una reserva ya `completada`.
 - RN-09: Toda modificación o cancelación de una reserva dispara una notificación WhatsApp al cliente. Un fallo de envío se registra para reintento y no revierte la operación.
 
@@ -153,9 +153,9 @@ Prioridad: **M** = must, **S** = should, **C** = could.
 | Entidad | Campos principales |
 |---------|--------------------|
 | `User` | email (único), password, nombre, `is_superuser`, `is_active`, timestamps |
-| `Destination` | nombre (único), provincia, país, descripción, imagen, estado (activo/inactivo) |
+| `Destination` | nombre (único), provincia, descripción, imagen, estado (activo/inactivo) |
 | `Route` | origen (FK Destination), destino (FK Destination), tipo_transporte, duración_min, distancia_km, activo |
-| `Rate` | ruta (FK), moneda, tipo_pasajero (`adulto`/`niño`), precio, vigente_desde, vigente_hasta, activo |
+| `Rate` | ruta (FK), moneda, tipo_pasajero (`adulto`/`niño`/`carga_sin_acompanante`), precio, vigente_desde, vigente_hasta, activo |
 | `ExchangeRate` | moneda_origen, moneda_destino, tasa, fecha |
 | `Booking` | cliente_nombre, cliente_documento, cliente_telefono, cliente_email, ruta (FK), fecha_viaje, estado, moneda, total, tasa_snapshot, timestamps |
 | `Passenger` | reserva (FK), nombre, tipo, documento |
