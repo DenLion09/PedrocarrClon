@@ -127,6 +127,7 @@ class Rate(models.Model):
     class TipoPasajero(models.TextChoices):
         ADULTO = "adulto", _("Adulto")
         NINO = "nino", _("Niño")
+        CARGA_SIN_ACOMPANANTE = "carga_sin_acompanante", _("Carga sin acompañante")
 
     ruta = models.ForeignKey(
         Route,
@@ -136,10 +137,11 @@ class Rate(models.Model):
     )
     moneda = models.CharField(_("moneda"), max_length=3, choices=Moneda.choices)
     tipo_pasajero = models.CharField(
-        _("tipo de pasajero"),
-        max_length=10,
+        _("tipo de tarifa"),
+        max_length=30,
         choices=TipoPasajero.choices,
         db_index=True,
+        help_text=_("Adulto, niño o carga sin acompañante."),
     )
     precio = models.DecimalField(
         _("precio"),

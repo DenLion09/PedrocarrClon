@@ -328,6 +328,113 @@ def test_quote_calculates_total_per_passenger_type(auth_client, admin, route):
     assert body["equivalente"] is None
 
 
+def test_create_cargo_rate(auth_client, admin, route):
+    response = auth_client.post(
+        RATES_URL,
+        {
+            "ruta": route.pk,
+            "moneda": "CUP",
+            "tipo_pasajero": "carga_sin_acompanante",
+            "precio": "500.00",
+            "vigente_desde": "2026-01-01",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert response.json()["tipo_pasajero_display"] == "Carga sin acompañante"
+
+
+def test_quote_multiplies_cargo_rate_by_bultos(auth_client, admin, route):
+    Rate.objects.create(
+        ruta=route,
+        moneda=Rate.Moneda.CUP,
+        tipo_pasajero=Rate.TipoPasajero.ADULTO,
+        precio="1500.00",
+        vigente_desde="2026-01-01",
+    )
+    Rate.objects.create(
+        ruta=route,
+        moneda=Rate.Moneda.CUP,
+        tipo_pasajero=Rate.TipoPasajero.CARGA_SIN_ACOMPANANTE,
+        precio="500.00",
+        vigente_desde="2026-01-01",
+    )
+
+    response = auth_client.post(
+        QUOTE_URL,
+        {
+            "ruta": route.pk,
+            "fecha_viaje": "2026-08-15",
+            "moneda": "CUP",
+            "adultos": 1,
+            "bultos": 3,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total"] == "3000.00"
+    assert body["lineas"][1] == {
+        "tipo_pasajero": "carga_sin_acompanante",
+        "cantidad": 3,
+        "precio_unitario": "500.00",
+        "subtotal": "1500.00",
+        "tarifa_id": body["lineas"][1]["tarifa_id"],
+    }
+
+
+def test_quote_allows_only_cargo(auth_client, admin, route):
+    Rate.objects.create(
+        ruta=route,
+        moneda=Rate.Moneda.CUP,
+        tipo_pasajero=Rate.TipoPasajero.CARGA_SIN_ACOMPANANTE,
+        precio="500.00",
+        vigente_desde="2026-01-01",
+    )
+
+    response = auth_client.post(
+        QUOTE_URL,
+        {
+            "ruta": route.pk,
+            "fecha_viaje": "2026-08-15",
+            "moneda": "CUP",
+            "adultos": 0,
+            "bultos": 2,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200, response.json()
+    assert response.json()["total"] == "1000.00"
+
+
+def test_quote_rejects_bultos_without_cargo_rate(auth_client, admin, route):
+    Rate.objects.create(
+        ruta=route,
+        moneda=Rate.Moneda.CUP,
+        tipo_pasajero=Rate.TipoPasajero.ADULTO,
+        precio="1500.00",
+        vigente_desde="2026-01-01",
+    )
+
+    response = auth_client.post(
+        QUOTE_URL,
+        {
+            "ruta": route.pk,
+            "fecha_viaje": "2026-08-15",
+            "moneda": "CUP",
+            "adultos": 1,
+            "bultos": 2,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "carga sin acompañante" in response.json()["detail"]
+
+
 def test_quote_converts_total_with_latest_exchange_rate(auth_client, admin, route):
     Rate.objects.create(
         ruta=route,

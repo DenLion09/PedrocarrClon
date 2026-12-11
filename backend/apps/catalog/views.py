@@ -337,6 +337,7 @@ class RateViewSet(viewsets.ModelViewSet):
             moneda=data["moneda"],
             adultos=data["adultos"],
             ninos=data["ninos"],
+            bultos=data["bultos"],
             moneda_equivalente=data.get("moneda_equivalente"),
         )
         return Response(resultado, status=status.HTTP_200_OK)

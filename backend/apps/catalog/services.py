@@ -95,13 +95,19 @@ def quote_total(
     moneda: str,
     adultos: int,
     ninos: int,
+    bultos: int = 0,
     moneda_equivalente: str | None = None,
 ) -> dict:
-    """Calcula el total de una reserva según tarifas vigentes (RF-TAR-02)."""
+    """Calcula el total de una reserva según tarifas vigentes (RF-TAR-02).
+
+    ``bultos`` son las cargas sin acompañante y se cobran a la tarifa unitaria
+    de ese tipo.
+    """
 
     cantidades = {
         Rate.TipoPasajero.ADULTO: adultos,
         Rate.TipoPasajero.NINO: ninos,
+        Rate.TipoPasajero.CARGA_SIN_ACOMPANANTE: bultos,
     }
 
     lineas = []
@@ -117,10 +123,11 @@ def quote_total(
             fecha=fecha_viaje,
         )
         if tarifa is None:
+            etiqueta = Rate.TipoPasajero(tipo_pasajero).label.lower()
             raise ValidationError(
                 {
                     "detail": (
-                        f"No hay tarifa vigente de {tipo_pasajero} en {moneda} "
+                        f"No hay tarifa vigente de {etiqueta} en {moneda} "
                         f"para la ruta el {fecha_viaje:%d/%m/%Y}."
                     )
                 }

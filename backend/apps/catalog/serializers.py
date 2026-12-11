@@ -228,6 +228,7 @@ class RateQuoteSerializer(serializers.Serializer):
     moneda = serializers.ChoiceField(choices=Rate.Moneda.choices)
     adultos = serializers.IntegerField(min_value=0, default=1)
     ninos = serializers.IntegerField(min_value=0, default=0)
+    bultos = serializers.IntegerField(min_value=0, default=0)
     moneda_equivalente = serializers.ChoiceField(
         choices=Rate.Moneda.choices,
         required=False,
@@ -235,6 +236,8 @@ class RateQuoteSerializer(serializers.Serializer):
     )
 
     def validate(self, attrs):
-        if attrs["adultos"] + attrs["ninos"] <= 0:
-            raise serializers.ValidationError({"detail": "Debe indicar al menos un pasajero."})
+        if attrs["adultos"] + attrs["ninos"] + attrs["bultos"] <= 0:
+            raise serializers.ValidationError(
+                {"detail": "Debe indicar al menos un pasajero o bulto de carga."}
+            )
         return attrs
