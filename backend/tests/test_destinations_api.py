@@ -118,7 +118,11 @@ def test_create_rejects_missing_province(auth_client, admin):
 
 def test_create_accepts_image_upload(auth_client, admin, settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
-    image = SimpleUploadedFile("playa.png", b"fake-image-bytes", content_type="image/png")
+    image = SimpleUploadedFile(
+        "playa.png",
+        b"\x89PNG\r\n\x1a\nfake-image-bytes",
+        content_type="image/png",
+    )
 
     response = auth_client.post(
         DESTINATIONS_URL,
@@ -142,6 +146,20 @@ def test_create_rejects_non_image_extension(auth_client, admin):
 
     assert response.status_code == 400
     assert "imagen" in response.json()
+
+
+def test_create_rejects_file_with_spoofed_image_extension(auth_client, admin):
+    file = SimpleUploadedFile("malicioso.png", b"#!/bin/sh\necho hola", content_type="image/png")
+
+    response = auth_client.post(
+        DESTINATIONS_URL,
+        {"nombre": "Trinidad", "provincia": "Sancti Spíritus", "imagen": file},
+        format="multipart",
+    )
+
+    assert response.status_code == 400
+    assert "imagen" in response.json()
+    assert Destination.objects.filter(nombre="Trinidad").exists() is False
 
 
 def test_update_destination_and_log_deactivation(auth_client, admin, destination):

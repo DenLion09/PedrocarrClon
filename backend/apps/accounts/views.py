@@ -7,7 +7,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -17,6 +17,7 @@ from apps.accounts.emails import PasswordResetEmailError, send_password_reset_em
 from apps.accounts.models import User
 from apps.accounts.permissions import IsSuperUser
 from apps.accounts.serializers import (
+    InvalidCredentials,
     LoginSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
@@ -52,7 +53,17 @@ class LoginView(APIView):
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data, context={"request": request})
-        serializer.is_valid(raise_exception=True)
+        try:
+            serializer.is_valid(raise_exception=True)
+        except (InvalidCredentials, PermissionDenied):
+            # Auditoría de intentos fallidos: nunca se guarda la contraseña.
+            log_action(
+                accion="auth.login_failed",
+                entidad="User",
+                detalle={"email": str(request.data.get("email", ""))[:254].lower()},
+            )
+            raise
+
         user = serializer.validated_data["user"]
 
         login(request, user)

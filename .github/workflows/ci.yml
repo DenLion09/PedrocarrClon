@@ -53,6 +53,19 @@ jobs:
         run: |
           .venv/bin/ruff check .
           .venv/bin/ruff format --check .
+      - name: Auditoría de dependencias
+        run: .venv/bin/pip-audit -r requirements.txt
+      - name: Comprobaciones de despliegue
+        env:
+          DJANGO_DEBUG: 'False'
+          DJANGO_SECRET_KEY: 'ci-deploy-check-2b7f1c9a4e6d8f0a3c5e7b9d1f2a4c6e8b0d3f5a7c9e1b4d6f8a0c2e4b6d8f0a'
+          DJANGO_ALLOWED_HOSTS: 'panel.example.com'
+          DJANGO_CORS_ALLOWED_ORIGINS: 'https://panel.example.com'
+          SECURE_SSL_REDIRECT: 'True'
+          SECURE_HSTS_SECONDS: '31536000'
+          SECURE_HSTS_INCLUDE_SUBDOMAINS: 'True'
+          SECURE_HSTS_PRELOAD: 'True'
+        run: .venv/bin/python manage.py check --deploy --fail-level WARNING
       - name: Migraciones
         run: |
           .venv/bin/python manage.py migrate --noinput
@@ -73,6 +86,8 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Auditoría de dependencias
+        run: npm audit --audit-level=high
       - name: Typecheck
         run: npm run typecheck
       - name: Tests

@@ -166,12 +166,18 @@ producción exige `--force`.
 |-------|---------|----------|
 | `backend/` | `.venv/bin/ruff check .` | Lint |
 | `backend/` | `.venv/bin/ruff format --check .` | Formato |
-| `backend/` | `.venv/bin/python manage.py check` | Chequeos de Django |
+| `backend/` | `.venv/bin/python manage.py check` | Chequeos de Django y seguridad |
+| `backend/` | `.venv/bin/python manage.py check --deploy --fail-level WARNING` | Checklist de despliegue |
+| `backend/` | `.venv/bin/pip-audit -r requirements.txt` | Vulnerabilidades de dependencias |
 | `backend/` | `.venv/bin/pytest` | Tests (requiere `DATABASE_URL`) |
 | `frontend/` | `npm run lint` | ESLint |
 | `frontend/` | `npm run typecheck` | TypeScript |
 | `frontend/` | `npm test` | Vitest |
+| `frontend/` | `npm audit --audit-level=high` | Vulnerabilidades de dependencias |
 | `frontend/` | `npm run build` | Build de producción |
+
+Las decisiones y el checklist de seguridad están en
+[`docs/SECURITY.md`](docs/SECURITY.md).
 
 La CI de GitHub Actions (`.github/workflows/ci.yml`) ejecuta todo lo anterior
 sobre PostgreSQL 17.

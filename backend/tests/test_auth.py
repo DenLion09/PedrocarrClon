@@ -76,6 +76,16 @@ def test_login_rejects_wrong_password(api_client, admin):
     assert response.json()["detail"] == "Correo o contraseña incorrectos."
 
 
+def test_failed_login_is_audited_without_password(api_client, admin):
+    response = _login(api_client, password="Incorrecta123")
+
+    assert response.status_code == 401
+    audit = AuditLog.objects.get(accion="auth.login_failed")
+    assert audit.usuario is None
+    assert audit.detalle["email"] == "admin@example.com"
+    assert "Incorrecta123" not in json.dumps(audit.detalle)
+
+
 def test_login_rejects_inactive_user(api_client, admin):
     admin.is_active = False
     admin.save(update_fields=["is_active"])
